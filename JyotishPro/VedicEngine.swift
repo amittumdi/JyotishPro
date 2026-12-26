@@ -435,6 +435,11 @@ final class VedicAstrologyEngine {
     }
     
     static func dignity(for graha: Graha, in rashi: Rashi, degreeInSign: Double = 15.0) -> (label: String, status: DignityStatus) {
+        // Moon and Mercury share one sign between exaltation and Moolatrikona
+        if graha == .moon && rashi == .taurus && degreeInSign > 3 { return ("Moolatrikona", .moolatrikona) }
+        if graha == .mercury && rashi == .virgo && degreeInSign > 15 {
+            return degreeInSign <= 20 ? ("Moolatrikona", .moolatrikona) : ("Own Sign (Swakshetra)", .ownSign)
+        }
         switch (graha, rashi) {
         case (.sun, .aries), (.moon, .taurus), (.mars, .capricorn), (.mercury, .virgo),
              (.jupiter, .cancer), (.venus, .pisces), (.saturn, .libra):
@@ -488,9 +493,16 @@ final class VedicAstrologyEngine {
         let bridge = SwissEphemerisBridge.shared
         bridge.configureIfNeeded()
         let jdUT = bridge.julianDayUT(date: date)
-        let baseAyanamsa = swe_get_ayanamsa_ut(jdUT)
-        let delta = ayanamsaDelta(for: ayanamsaSystem, jd: jdUT)
-        let ayanamsa = normalize360(baseAyanamsa + delta)
+        let mode: Int32
+        switch ayanamsaSystem {
+        case .lahiri: mode = SE_SIDM_LAHIRI
+        case .raman: mode = SE_SIDM_RAMAN
+        case .trueChitrapaksha: mode = SE_SIDM_TRUE_CITRA
+        }
+        swe_set_sid_mode(mode, 0, 0)
+        let delta = 0.0 // Swiss Ephemeris now applies the chosen ayanamsa itself
+        let baseAyanamsa = swe_get_ayanamsa_ut(jdUT) // after sid mode is set
+        let ayanamsa = normalize360(baseAyanamsa)
         
         var ascSidereal: Double = 0.0
         if includeAscendant, let houses = try? bridge.siderealHouses(jdUT: jdUT, latitude: latitude, longitude: longitude) {
@@ -505,7 +517,7 @@ final class VedicAstrologyEngine {
             (.jupiter, SE_JUPITER),
             (.venus, SE_VENUS),
             (.saturn, SE_SATURN),
-            (.rahu, SE_MEAN_NODE)
+            (.rahu, UserDefaults.standard.bool(forKey: "trueNode") ? SE_TRUE_NODE : SE_MEAN_NODE)
         ]
         
         var mapped: [(Graha, Double, Bool)] = []

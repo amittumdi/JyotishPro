@@ -324,6 +324,10 @@ struct ContentView: View {
     @State private var editingProfile: BirthProfile?
     @State private var exportPDFItem: PDFExportItem?
     @State private var plannerToastMessage: String?
+    @State private var showingGuide = false
+    @State private var showingExtra = false
+    @AppStorage("expertMode") private var expertMode = false
+    @AppStorage("trueNode") private var trueNode = false
     
     // Methodology Switchboard Toggles
     @State private var enableParashari = true
@@ -426,7 +430,27 @@ struct ContentView: View {
                     Label("Profiles", systemImage: "person.2.fill")
                 }
             }
-            .tint(.amberGold)
+            .tint(.cosmicViolet)
+            
+            HStack {
+                Menu {
+                    Toggle("Expert mode", isOn: $expertMode)
+                    Toggle("True node (Rahu/Ketu)", isOn: $trueNode)
+                    Button("Planet guide") { showingGuide = true }
+                } label: {
+                    Image(systemName: "slider.horizontal.3").padding(12).background(.ultraThinMaterial, in: Circle())
+                }
+                Spacer()
+                Button { showingExtra = true } label: {
+                    Label(expertMode ? "Worksheet" : "Sky map", systemImage: expertMode ? "tablecells" : "globe")
+                        .font(.subheadline.bold())
+                        .padding(12)
+                        .background(LinearGradient.cosmic, in: Capsule())
+                        .foregroundColor(.white)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 62)
             
             if let toast = plannerToastMessage {
                 Text(toast)
@@ -441,6 +465,10 @@ struct ContentView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .sheet(isPresented: $showingExtra) {
+            if expertMode { WorksheetView(chart: activeChart) } else { CosmicMapView(chart: activeChart) }
+        }
+        .sheet(isPresented: $showingGuide) { LearnGuideView(chart: activeChart) }
         .sheet(isPresented: $showingNewProfileSheet) {
             BirthChartEditorSheet(existingProfile: nil) { savedProfile in
                 store.add(savedProfile)
@@ -476,9 +504,9 @@ struct ActivityShareSheet: UIViewControllerRepresentable {
 
 extension Color {
     static let screenBg = Color(uiColor: .systemGroupedBackground)
-    static let cardSurface = Color(uiColor: .secondarySystemGroupedBackground)
+    static let cardSurface = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.10, green: 0.11, blue: 0.24, alpha: 1) : UIColor(red: 0.97, green: 0.97, blue: 1.0, alpha: 1) })
     static let elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
-    static let amberGold = Color(red: 0.86, green: 0.58, blue: 0.06)
+    static let amberGold = Color(red: 0.00, green: 0.58, blue: 0.62) // peacock teal
     static let saffronAccent = Color(red: 0.90, green: 0.36, blue: 0.12)
     static let exaltedGreen = Color(red: 0.13, green: 0.62, blue: 0.36)
     static let debilitatedCrimson = Color(red: 0.82, green: 0.20, blue: 0.24)
@@ -490,15 +518,15 @@ struct ModernCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(Color.cardSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .stroke(
-                        accented ? Color.amberGold.opacity(0.45) : Color.primary.opacity(0.08),
+                        accented ? Color.cosmicViolet.opacity(0.6) : Color.primary.opacity(0.08),
                         lineWidth: 1
                     )
             )
-            .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 3)
+            .shadow(color: Color.cosmicViolet.opacity(0.12), radius: 8, x: 0, y: 3)
     }
 }
 
@@ -620,8 +648,6 @@ struct PrecisionSynthesisBanner: View {
         .cornerRadius(12)
     }
 }
-
-// MARK: - Action & Decision Brief under Main Tab "Kundali"
 
 struct ActionDecisionBriefCard: View {
     let brief: ActionDecisionBrief
@@ -1233,10 +1259,6 @@ private struct KundaliInteractiveChartSection: View {
                 baseRashi: displayedBaseRashi
             )
 
-            /*
-             
-// MARK: Planet Shift (Natal → Scrubbed Transit) on Kundali TAB
-             
             if overlayMode == .overlay {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -1279,9 +1301,7 @@ private struct KundaliInteractiveChartSection: View {
                 }
                 .padding()
                 .modernCard(accented: true)
-         
             }
-            */
         }
     }
 }
@@ -1407,15 +1427,11 @@ struct KundaliTabView: View {
                         aspectSelection: $aspectSelection
                     )
                     
-                    
                     AshtakavargaHeatmapCard(
                         bindus: avReport.sarvashtakavargaBindus,
                         lagna: chart.lagna
                     )
                     
-                    /*
-                     
-// MARK: Ashtakavarga & Vargottama Snapshot on Kundali View Tab 
                     PrecisionSynthesisBanner(
                         title: "Ashtakavarga & Vargottama Snapshot",
                         synthesis: "Strong SAV: \(avReport.strongRashisSummary) • Caution SAV: \(avReport.cautionRashisSummary)",
@@ -1423,8 +1439,6 @@ struct KundaliTabView: View {
                     )
                     .padding(.horizontal, 2)
                     
-                     
-                     
                     SystemConfluenceCard(
                         summary: ChartPrecisionAnalyzer.confluence(for: chart, on: Date(), priorityArea: priorityArea),
                         cuspNote: ChartPrecisionAnalyzer.cuspSensitivityNote(for: chart)
@@ -1441,11 +1455,7 @@ struct KundaliTabView: View {
                             showWestern: enableWesternNum
                         )
                     }
-                     */
                     
-// MARK: Graha Dreegs, Strenth & Dignity
-                    
-                    /*
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Graha Degrees, Strength & Dignity (Lahiri \(String(format: "%.2f°", chart.ayanamsa)))")
                             .font(.headline)
@@ -1517,10 +1527,6 @@ struct KundaliTabView: View {
                     }
                     .padding()
                     .modernCard()
-                     
-                     */
-   
-// MARK: General Life Forecast & Yoga
                     
                     VStack(alignment: .leading, spacing: 12) {
                         Text("General Life Forecast & Yogas")
@@ -1827,11 +1833,8 @@ struct AshtakavargaHeatmapCard: View {
         return .debilitatedCrimson
     }
     
-    
     var body: some View {
-        /*
         let total = bindus.reduce(0, +)
-        
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("12-Sign Support Map (SAV)", systemImage: "square.grid.4x3.fill")
@@ -1876,9 +1879,6 @@ struct AshtakavargaHeatmapCard: View {
         }
         .padding()
         .modernCard()
-        
-        */
-     
     }
 }
 
@@ -2377,14 +2377,11 @@ struct GocharGuidanceTabView: View {
                     .padding()
                     .modernCard(accented: true)
                     
-// Mark: Tara Bala & Ashtakavarga Window
-                    /*
                     PrecisionSynthesisBanner(
                         title: "Tara Bala & Ashtakavarga Window",
                         synthesis: precisionTransit.guidanceNote,
                         subtitle: "Active Dasha: \(digest.activeDashaLabel)"
                     )
-                     */
                     
                     SystemConfluenceCard(
                         summary: ChartPrecisionAnalyzer.confluence(for: chart, on: Date(), priorityArea: priorityArea),
@@ -2416,13 +2413,10 @@ struct GocharGuidanceTabView: View {
                             )
                         }
                     )
-// Mark: Tara Bala & Ashtakavarga Window
-                    /*
- 
+                    
                     UpcomingIngressCard(
                         events: VedicAstrologyEngine.upcomingTransits(for: chart, from: today, daysAhead: 180)
                     )
-                     */
                     
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Prediction Engine Switchboard")
@@ -2625,8 +2619,6 @@ struct MuhurthaWindowsCard: View {
         .modernCard()
     }
 }
-
-// Mark: Upcoming Sign Shifts (Next 180 Days)
 
 struct UpcomingIngressCard: View {
     let events: [TransitIngressEvent]
@@ -2834,6 +2826,8 @@ struct BirthChartEditorSheet: View {
     @State private var longitude: Double
     @State private var timeZoneID: String
     
+    private let ayanamsa: AyanamsaSystem
+    private let houseMode: HouseSystemMode
     let onSave: (BirthProfile) -> Void
     
     init(existingProfile: BirthProfile?, onSave: @escaping (BirthProfile) -> Void) {
@@ -2845,6 +2839,8 @@ struct BirthChartEditorSheet: View {
         self._latitude = State(initialValue: existingProfile?.latitude ?? 52.5200)
         self._longitude = State(initialValue: existingProfile?.longitude ?? 13.4050)
         self._timeZoneID = State(initialValue: existingProfile?.timeZoneIdentifier ?? "Europe/Berlin")
+        self.ayanamsa = existingProfile?.ayanamsaSystem ?? .lahiri
+        self.houseMode = existingProfile?.houseSystemMode ?? .wholeSign
         self.onSave = onSave
     }
     
@@ -2857,7 +2853,9 @@ struct BirthChartEditorSheet: View {
             city: selectedCity,
             latitude: latitude,
             longitude: longitude,
-            timeZoneIdentifier: timeZoneID
+            timeZoneIdentifier: timeZoneID,
+            ayanamsaSystem: ayanamsa,
+            houseSystemMode: houseMode
         )
         let livePreview = VedicAstrologyEngine.calculateChart(for: draftProfile)
         
@@ -2901,6 +2899,13 @@ struct BirthChartEditorSheet: View {
                     ForEach(locationSearch.suggestions, id: \.self) { item in
                         Button {
                             locationSearch.resolve(completion: item) { city, lat, lon, tz in
+                                // Keep the typed clock time when the time zone changes
+                                var from = Calendar(identifier: .gregorian)
+                                from.timeZone = TimeZone(identifier: timeZoneID) ?? .current
+                                var to = from
+                                to.timeZone = TimeZone(identifier: tz) ?? from.timeZone
+                                let clock = from.dateComponents([.year, .month, .day, .hour, .minute], from: birthDate)
+                                birthDate = to.date(from: clock) ?? birthDate
                                 selectedCity = city
                                 latitude = lat
                                 longitude = lon

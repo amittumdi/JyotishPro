@@ -106,7 +106,7 @@ final class SwissEphemerisBridge {
             jdUT: Double,
             latitude: Double,
             longitude: Double,
-            houseSystem: Int32 = 80 // 80 = ASCII 'P' (Placidus)
+            houseSystem: Int32 = 87 // 'W' whole sign: never fails at high latitudes
         ) throws -> SwissHouseResult {
         configureIfNeeded()
 
