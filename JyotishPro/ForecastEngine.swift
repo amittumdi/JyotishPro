@@ -20,7 +20,9 @@ enum LifeArea: CaseIterable {
 
 struct Forecast {
     let areas: [(area: LifeArea, score: Double)]
-    var overall: Level { Level.from(areas.map(\.score).reduce(0, +) / Double(areas.count) * 1.5) }
+    /// Measured against how the all-area average usually varies, so areas cancelling out does not force yellow.
+    let total: Double
+    var overall: Level { Level.from(total) }
 }
 
 /// Combines dasha, slow transits, Ashtakavarga and (for a day) the Moon. Weights are this app's own.
@@ -117,22 +119,25 @@ struct ForecastEngine {
         guard let start = Calendar(identifier: .gregorian).date(from: DateComponents(year: thisYear - 6, month: 1, day: 1, hour: 12)) else { return [] }
         // 31-day steps also move through different Moon positions
         let samples = (0..<141).map { sample(start.addingTimeInterval(Double($0) * 31 * 86400), daily: daily) }
-        let result: Usual = LifeArea.allCases.indices.map { i in
-            let values = samples.map { $0[i] }
+        let columns = LifeArea.allCases.indices.map { i in samples.map { $0[i] } }
+            + [samples.map { $0.reduce(0, +) / Double($0.count) }] // last column: all areas together
+        let result: Usual = columns.map { values in
             let mean = values.reduce(0, +) / Double(values.count)
             let variance = values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)
-            return (mean, max(0.6, variance.squareRoot()))
+            return (mean, max(0.3, variance.squareRoot()))
         }
         Self.cache[key] = result
         return result
     }
 
     private func build(_ samples: [[Double]], daily: Bool = false) -> Forecast {
-        Forecast(areas: LifeArea.allCases.enumerated().map { i, a -> (area: LifeArea, score: Double) in
+        let all = samples.map { $0.reduce(0, +) / Double($0.count) }.reduce(0, +) / Double(max(1, samples.count))
+        let whole = usual(daily: daily)[LifeArea.allCases.count]
+        return Forecast(areas: LifeArea.allCases.enumerated().map { i, a -> (area: LifeArea, score: Double) in
             let raw = samples.map { $0[i] }.reduce(0, +) / Double(max(1, samples.count))
             let base = usual(daily: daily)[i]
             return (a, (raw - base.mean) / (base.spread * 0.6))
-        })
+        }, total: (all - whole.mean) / (whole.spread * 0.6))
     }
 
     func day(_ date: Date) -> Forecast { build([sample(date, daily: true)], daily: true) }

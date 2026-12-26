@@ -30,7 +30,7 @@ struct ForecastHomeView: View {
         let cal = Calendar(identifier: .gregorian)
         let months = engine.year(cal.component(.year, from: date))
         let forecast: Forecast = range == .day ? engine.day(date) : range == .month ? engine.month(date)
-            : Forecast(areas: LifeArea.allCases.enumerated().map { i, a in (a, months.map { $0.forecast.areas[i].score }.reduce(0, +) / 6) })
+            : yearly(months)
         let ranked = forecast.areas.sorted { $0.score > $1.score }
         let best = ranked.filter { Level.from($0.score) == .good }
         let care = ranked.filter { Level.from($0.score) == .mixed }
@@ -89,6 +89,17 @@ struct ForecastHomeView: View {
         .environment(\.colorScheme, .dark)
         .onAppear { if useHere { place.request() } }
         .onChange(of: useHere) { if useHere { place.request() } }
+    }
+
+    /// Averaging twelve months flattens differences, so the yearly spread is widened.
+    private func yearly(_ months: [(date: Date, forecast: Forecast)]) -> Forecast {
+        var areas: [(area: LifeArea, score: Double)] = []
+        for (i, area) in LifeArea.allCases.enumerated() {
+            let sum = months.reduce(0.0) { $0 + $1.forecast.areas[i].score }
+            areas.append((area, sum / 6))
+        }
+        let total = months.reduce(0.0) { $0 + $1.forecast.total } / 6
+        return Forecast(areas: areas, total: total)
     }
 
     private var title: String {
