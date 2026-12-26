@@ -106,13 +106,36 @@ struct ForecastEngine {
         }
     }
 
-    private func build(_ samples: [[Double]]) -> Forecast {
-        Forecast(areas: LifeArea.allCases.enumerated().map { i, a in
-            (a, samples.map { $0[i] }.reduce(0, +) / Double(max(1, samples.count)))
+    private typealias Usual = [(mean: Double, spread: Double)]
+    private static var cache: [String: Usual] = [:]
+
+    /// What is typical for this chart over 12 years, so colours show how a period differs from it.
+    private func usual(daily: Bool) -> Usual {
+        let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
+        let key = "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) \(useNadi) \(daily) \(thisYear)"
+        if let saved = Self.cache[key] { return saved }
+        guard let start = Calendar(identifier: .gregorian).date(from: DateComponents(year: thisYear - 6, month: 1, day: 1, hour: 12)) else { return [] }
+        // 31-day steps also move through different Moon positions
+        let samples = (0..<141).map { sample(start.addingTimeInterval(Double($0) * 31 * 86400), daily: daily) }
+        let result: Usual = LifeArea.allCases.indices.map { i in
+            let values = samples.map { $0[i] }
+            let mean = values.reduce(0, +) / Double(values.count)
+            let variance = values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)
+            return (mean, max(0.6, variance.squareRoot()))
+        }
+        Self.cache[key] = result
+        return result
+    }
+
+    private func build(_ samples: [[Double]], daily: Bool = false) -> Forecast {
+        Forecast(areas: LifeArea.allCases.enumerated().map { i, a -> (area: LifeArea, score: Double) in
+            let raw = samples.map { $0[i] }.reduce(0, +) / Double(max(1, samples.count))
+            let base = usual(daily: daily)[i]
+            return (a, (raw - base.mean) / (base.spread * 0.6))
         })
     }
 
-    func day(_ date: Date) -> Forecast { build([sample(date, daily: true)]) }
+    func day(_ date: Date) -> Forecast { build([sample(date, daily: true)], daily: true) }
 
     /// Four points across the month, so a mid-month change is not missed.
     func month(_ date: Date) -> Forecast {

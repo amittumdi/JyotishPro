@@ -30,7 +30,7 @@ struct ForecastHomeView: View {
         let cal = Calendar(identifier: .gregorian)
         let months = engine.year(cal.component(.year, from: date))
         let forecast: Forecast = range == .day ? engine.day(date) : range == .month ? engine.month(date)
-            : Forecast(areas: LifeArea.allCases.enumerated().map { i, a in (a, months.map { $0.forecast.areas[i].score }.reduce(0, +) / 12) })
+            : Forecast(areas: LifeArea.allCases.enumerated().map { i, a in (a, months.map { $0.forecast.areas[i].score }.reduce(0, +) / 6) })
         let ranked = forecast.areas.sorted { $0.score > $1.score }
         let best = ranked.filter { Level.from($0.score) == .good }
         let care = ranked.filter { Level.from($0.score) == .mixed }
@@ -50,14 +50,15 @@ struct ForecastHomeView: View {
                     Circle().fill(forecast.overall.color).frame(width: 34, height: 34)
                     Text(forecast.overall == .good ? "A supportive time" : forecast.overall == .mixed ? "A mixed time, choose carefully" : "Go gently").font(.title3.bold())
                 }
+                Text("Colours compare this period with your own usual pattern.").font(.caption).opacity(0.6)
                 if !best.isEmpty { card("Make the most of", .green, best.map { "\($0.area.info.name): \($0.area.info.good)." }) }
                 if !care.isEmpty { card("Take care with", .yellow, care.map { "\($0.area.info.name): \($0.area.info.mixed)." }) }
                 if !avoid.isEmpty { card("Avoid", sindoor, avoid.map { "\($0.area.info.name): \($0.area.info.careful)." }) }
 
                 if range == .year, let s = SolarReturn.chart(for: chart, year: cal.component(.year, from: date)) {
-                    card("Your birthday year", marigold, [
-                        "Begins \(s.date.formatted(date: .abbreviated, time: .shortened))",
-                        "Year rising sign: \(s.lagna.name). Muntha: \(s.muntha.name), house \(s.munthaHouse).",
+                    let end = SolarReturn.moment(for: chart, year: cal.component(.year, from: date) + 1)
+                    card("From birthday to birthday", marigold, [
+                        "\(s.date.formatted(date: .abbreviated, time: .omitted)) to \(end.formatted(date: .abbreviated, time: .omitted))",
                         s.summary])
                 }
                 if range == .month {

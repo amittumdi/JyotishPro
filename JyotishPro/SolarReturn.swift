@@ -9,8 +9,8 @@ struct SolarReturn {
 
     var summary: String {
         [1, 2, 3, 5, 9, 10, 11].contains(munthaHouse)
-            ? "Muntha falls in a supportive house, so this birthday year favours moving forward."
-            : "Muntha falls in a testing house, so plan patiently in this birthday year."
+            ? "A traditional yearly check reads this stretch as good for moving forward."
+            : "A traditional yearly check reads this stretch as one for patient planning."
     }
 
     static func moment(for chart: ComputedChart, year: Int) -> Date {
