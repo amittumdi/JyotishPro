@@ -48,12 +48,18 @@ struct ForecastEngine {
         guard let maha = chart.mahadashas.first(where: { $0.startDate <= date && date < $0.endDate }),
               let antar = VedicAstrologyEngine.subPeriods(for: maha, childLevelName: "Antardasha")
                 .first(where: { $0.startDate <= date && date < $0.endDate }) else { return [] }
-        return [(maha.lord, 0.7), (antar.lord, 1.0)]
+        var lords = [(maha.lord, 0.7), (antar.lord, 1.0)]
+        if let pratyantar = VedicAstrologyEngine.subPeriods(for: antar, childLevelName: "Pratyantar")
+            .first(where: { $0.startDate <= date && date < $0.endDate }) {
+            lords.append((pratyantar.lord, 0.9))
+        }
+        return lords
     }
 
     private func sample(_ date: Date, daily: Bool) -> [Double] {
         let sky = VedicAstrologyEngine.todayTransits(for: chart, on: date)
         let lords = dashaLords(date)
+        let common = gochar(sky)
         return LifeArea.allCases.map { area in
             let houses = area.info.houses
             var score = 0.0
@@ -75,6 +81,7 @@ struct ForecastEngine {
                 if p.graha == .saturn && [12, 1, 2].contains(house(p.rashi, from: chart.moonRashi)) { score -= 0.5 }
             }
             if useNadi { score += nadi(area, sky) }
+            score += common
             if daily, let moon = sky.first(where: { $0.graha == .moon }) {
                 let h = house(moon.rashi, from: chart.moonRashi)
                 score += [1, 3, 6, 7, 10, 11].contains(h) ? 0.7 : (h == 8 ? -2 : -0.3)
@@ -85,6 +92,20 @@ struct ForecastEngine {
                 }
             }
             return score
+        }
+    }
+
+    /// Classical transit houses counted from the natal Moon. Sun and Mars move fast enough to separate months.
+    private func gochar(_ sky: [PlanetPosition]) -> Double {
+        sky.reduce(0) { total, p in
+            let h = house(p.rashi, from: chart.moonRashi)
+            switch p.graha {
+            case .sun: return total + ([3, 6, 10, 11].contains(h) ? 0.4 : -0.3)
+            case .mars: return total + ([3, 6, 11].contains(h) ? 0.5 : -0.3)
+            case .jupiter: return total + ([2, 5, 7, 9, 11].contains(h) ? 0.6 : -0.3)
+            case .saturn: return total + ([3, 6, 11].contains(h) ? 0.5 : -0.3)
+            default: return total
+            }
         }
     }
 
