@@ -1,10 +1,5 @@
 import SwiftUI
 
-private let ink = Color(red: 0.055, green: 0.063, blue: 0.19)
-private let panel = Color(red: 0.11, green: 0.12, blue: 0.29)
-private let ivory = Color(red: 0.96, green: 0.94, blue: 0.88)
-private let marigold = Color(red: 1.0, green: 0.70, blue: 0.24)
-private let sindoor = Color(red: 0.95, green: 0.33, blue: 0.29)
 
 /// What matters today, at a glance.
 struct TodayHomeView<Details: View>: View {
@@ -12,12 +7,27 @@ struct TodayHomeView<Details: View>: View {
     let priorityArea: String
     @ViewBuilder var details: () -> Details
     @State private var showingDetails = false
+    @AppStorage("useHere") private var useHere = false
+    @StateObject private var place = CurrentPlace()
+
+    /// Same birth chart, but with today's location for sunrise-based times.
+    private var localChart: ComputedChart {
+        guard useHere, let c = place.coordinate else { return chart }
+        var p = chart.profile
+        p.latitude = c.latitude
+        p.longitude = c.longitude
+        p.timeZoneIdentifier = TimeZone.current.identifier
+        return ComputedChart(profile: p, ayanamsa: chart.ayanamsa, ascendantLongitude: chart.ascendantLongitude,
+                             lagna: chart.lagna, lagnaDegree: chart.lagnaDegree, lagnaNakshatra: chart.lagnaNakshatra,
+                             lagnaPada: chart.lagnaPada, moonRashi: chart.moonRashi, birthStar: chart.birthStar,
+                             birthStarPada: chart.birthStarPada, planets: chart.planets, mahadashas: chart.mahadashas)
+    }
 
     var body: some View {
         let now = Date()
         let brief = VedicAstrologyEngine.actionDecisionBrief(for: chart, on: now, priorityArea: priorityArea)
         let areas = VedicAstrologyEngine.lifeAreaScores(for: chart, on: now).sorted { $0.confidencePercent > $1.confidencePercent }
-        let windows = VedicAstrologyEngine.muhurthaWindows(for: chart, on: now)
+        let windows = VedicAstrologyEngine.muhurthaWindows(for: localChart, on: now)
         let good = windows.filter { $0.endDate > now && !$0.isRahuKalam && $0.qualityScore >= 70 }.prefix(2)
         let rahu = windows.first { $0.isRahuKalam && $0.isDaytime }
 
@@ -30,7 +40,8 @@ struct TodayHomeView<Details: View>: View {
                     if good.isEmpty { Text("No strong window is left today.") }
                     ForEach(Array(good)) { w in row(span(w), w.ratingLabel, ivory) }
                     if let r = rahu { row(span(r), "Rahu Kalam, avoid new starts", sindoor) }
-                    Text("Times are calculated for \(chart.profile.city).").font(.caption).opacity(0.6)
+                    Toggle("Use where I am now", isOn: $useHere).tint(marigold)
+                    Text(useHere && place.coordinate != nil ? "Times are for your current location." : "Times are for \(chart.profile.city).").font(.caption).opacity(0.6)
                 }
                 card("Do more of") { ForEach(brief.doMoreOf, id: \.self) { Text($0) } }
                 card("Go slowly with") { ForEach(brief.paceYourselfOn, id: \.self) { Text($0) } }
@@ -49,6 +60,8 @@ struct TodayHomeView<Details: View>: View {
         .foregroundColor(ivory)
         .background(ink.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .onAppear { if useHere { place.request() } }
+        .onChange(of: useHere) { if useHere { place.request() } }
         .sheet(isPresented: $showingDetails) {
             VStack(spacing: 0) {
                 Button("Done") { showingDetails = false }.padding()
@@ -60,7 +73,7 @@ struct TodayHomeView<Details: View>: View {
     private func span(_ w: MuhurthaWindow) -> String {
         let f = DateFormatter()
         f.timeStyle = .short
-        f.timeZone = TimeZone(identifier: chart.profile.timeZoneIdentifier) ?? .current
+        f.timeZone = TimeZone(identifier: localChart.profile.timeZoneIdentifier) ?? .current
         return "\(f.string(from: w.startDate)) to \(f.string(from: w.endDate))"
     }
 

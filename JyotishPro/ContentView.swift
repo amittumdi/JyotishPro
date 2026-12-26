@@ -437,6 +437,13 @@ struct ContentView: View {
                         Label("Timeline", systemImage: "calendar")
                     }
                 
+                ProfilesHomeView(
+                    profiles: $store.profiles,
+                    selectedID: selectedProfileIDBinding,
+                    onAdd: { showingNewProfileSheet = true },
+                    onEdit: { editingProfile = $0 },
+                    onExport: { presentPDF(for: VedicAstrologyEngine.calculateChart(for: $0)) }
+                ) {
                 ProfilesTabView(
                     profiles: $store.profiles,
                     selectedProfileID: selectedProfileIDBinding,
@@ -449,6 +456,7 @@ struct ContentView: View {
                         presentPDF(for: chart)
                     }
                 )
+                }
                 .tabItem {
                     Label("Profiles", systemImage: "person.2.fill")
                 }
@@ -2974,27 +2982,3 @@ struct BirthChartEditorSheet: View {
     }
 }
 
-// MARK: - Timeline (dashas and yearly forecast in one place)
-
-struct TimelineTabView: View {
-    let chart: ComputedChart
-    let priorityArea: String
-    @State private var showForecast = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Picker("Timeline", selection: $showForecast) {
-                Text("Dashas").tag(false)
-                Text("Year forecast").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .padding()
-            if showForecast {
-                ForecastTabView(chart: chart, priorityArea: priorityArea)
-            } else {
-                DashasTabView(chart: chart)
-            }
-        }
-        .background(Color.screenBg)
-    }
-}
