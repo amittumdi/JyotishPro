@@ -32,11 +32,13 @@ struct ForecastEngine {
     private let useNadi: Bool
     private let bindus: [Int]
     private let combust: Set<String>
+    private let yogas: [ChartYoga]
     private let bhinna: [Graha: [Int]]
 
     init(chart: ComputedChart, useNadi: Bool = true) {
         self.chart = chart
         self.useNadi = useNadi
+        yogas = Yogas.find(in: chart)
         let report = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart)
         bindus = report.sarvashtakavargaBindus
         bhinna = report.bhinnaBindus
@@ -79,6 +81,7 @@ struct ForecastEngine {
         default: break
         }
         if combust.contains(g.rawValue) { score -= 0.4 }
+        score += yogas.filter { $0.grahas.contains(g) }.reduce(0) { $0 + $1.weight }
         // Navamsha (D9) shows whether the birth-chart promise holds up
         let exaltation: [Graha: Int] = [.sun: 1, .moon: 2, .mars: 10, .mercury: 6, .jupiter: 4, .venus: 12, .saturn: 7]
         if let high = exaltation[g] {
@@ -206,7 +209,7 @@ struct ForecastEngine {
     /// What is typical for this chart over 12 years, so colours show how a period differs from it.
     private func usual(daily: Bool) -> Usual {
         let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
-        let key = "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) v3 \(useNadi) \(daily) \(thisYear)"
+        let key = "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) v4 \(useNadi) \(daily) \(thisYear)"
         if let saved = Self.cache[key] { return saved }
         guard let start = Calendar(identifier: .gregorian).date(from: DateComponents(year: thisYear - 6, month: 1, day: 1, hour: 12)) else { return [] }
         // 31-day steps also move through different Moon positions

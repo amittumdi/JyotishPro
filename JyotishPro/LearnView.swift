@@ -27,6 +27,9 @@ struct LearnGuideView: View {
                     row("Moon sign: \(chart.moonRashi.name)", "Your mind and feelings. Transits are often read from here.")
                     row("Nakshatra: \(chart.birthStar)", "The Moon's lunar mansion. It sets where your dasha periods begin.")
                 }
+                Section("Special combinations (yogas)") {
+                    ForEach(Yogas.find(in: chart)) { y in row(y.name, y.meaning) }
+                }
                 Section("Your planets") {
                     ForEach(chart.planets) { p in
                         row("\(p.graha.rawValue) in house \(p.house)",
