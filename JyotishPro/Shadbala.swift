@@ -24,6 +24,12 @@ enum Shadbala {
         }
         func lon(_ g: Graha) -> Double { chart.planets.first { $0.graha == g }?.siderealLongitude ?? 0 }
         let phase = arc(lon(.moon), lon(.sun)) / 3
+        let waxing = (lon(.moon) - lon(.sun) + 360).truncatingRemainder(dividingBy: 360) < 180
+        // Mercury takes on a malefic nature when it shares a sign with a malefic
+        let mercurySign = chart.planets.first { $0.graha == .mercury }?.rashi
+        let mercuryAfflicted = chart.planets.contains {
+            $0.rashi == mercurySign && [.sun, .mars, .saturn, .rahu, .ketu].contains($0.graha)
+        }
 
         // exaltation point, natural strength
         let table: [(Graha, Double, Double)] = [(.sun, 10, 60), (.moon, 33, 51.43), (.mars, 298, 17.14),
@@ -50,7 +56,8 @@ enum Shadbala {
             default: strongest = mc + 180
             }
             let malefic = g == .sun || g == .mars || g == .saturn
-            let paksha = g == .moon ? phase * 2 : (malefic ? 60 - phase : phase)
+                || (g == .moon && !waxing) || (g == .mercury && mercuryAfflicted)
+            let paksha = malefic ? 60 - phase : phase
 
             return BalaRow(graha: g, uccha: arc(p.siderealLongitude, exalt + 180) / 3, positional: positional,
                            dig: arc(p.siderealLongitude, strongest + 180) / 3, paksha: paksha, natural: natural)
