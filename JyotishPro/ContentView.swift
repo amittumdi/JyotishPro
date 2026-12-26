@@ -375,63 +375,10 @@ struct ContentView: View {
     }
     
     var body: some View {
-        ZStack(alignment: .bottom) {
+        let chart = activeChart
+        return ZStack(alignment: .bottom) {
             TabView {
-                KundaliTabView(
-                    chart: activeChart,
-                    enableVedicNum: enableVedicNum,
-                    enableWesternNum: enableWesternNum,
-                    priorityArea: $priorityArea,
-                    pdfTheme: $pdfTheme,
-                    onAddProfile: { showingNewProfileSheet = true },
-                    onExportPDF: { presentPDF(for: activeChart) }
-                )
-                .tabItem {
-                    Label("Kundali", systemImage: "star.circle.fill")
-                }
-                
-                DashasTabView(chart: activeChart)
-                    .tabItem {
-                        Label("Dashas", systemImage: "clock.arrow.2.circlepath")
-                    }
-                
-                ForecastTabView(chart: activeChart, priorityArea: priorityArea)
-                    .tabItem {
-                        Label("Forecast", systemImage: "calendar.badge.clock")
-                    }
-                
-                GocharGuidanceTabView(
-                    chart: activeChart,
-                    priorityArea: $priorityArea,
-                    enableParashari: $enableParashari,
-                    enableLaalKitaab: $enableLaalKitaab,
-                    enableBNN: $enableBNN,
-                    enableVedicNum: $enableVedicNum,
-                    enableWesternNum: $enableWesternNum,
-                    onNotify: { showToast($0) }
-                )
-                .tabItem {
-                    Label("Daily Gochar", systemImage: "sparkles")
-                }
-                
-                ProfilesTabView(
-                    profiles: $store.profiles,
-                    selectedProfileID: selectedProfileIDBinding,
-                    showingNewProfileSheet: $showingNewProfileSheet,
-                    pdfTheme: $pdfTheme,
-                    onEditProfile: { profile in
-                        editingProfile = profile
-                    },
-                    onExportProfilePDF: { chart in
-                        presentPDF(for: chart)
-                    }
-                )
-                .tabItem {
-                    Label("Profiles", systemImage: "person.2.fill")
-                }
-            }
-            .tint(.cosmicViolet)
-            
+                VStack(spacing: 0) {
             HStack {
                 Menu {
                     Toggle("Expert mode", isOn: $expertMode)
@@ -450,7 +397,65 @@ struct ContentView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 62)
+            .padding(.vertical, 8)
+                ChartHomeView(chart: chart) {
+                KundaliTabView(
+                    chart: chart,
+                    enableVedicNum: enableVedicNum,
+                    enableWesternNum: enableWesternNum,
+                    priorityArea: $priorityArea,
+                    pdfTheme: $pdfTheme,
+                    onAddProfile: { showingNewProfileSheet = true },
+                    onExportPDF: { presentPDF(for: chart) }
+                )
+                }
+                }
+                .background(Color(red: 0.055, green: 0.063, blue: 0.19).ignoresSafeArea())
+                .environment(\.colorScheme, .dark)
+                .tabItem {
+                    Label("Chart", systemImage: "star.circle.fill")
+                }
+                
+                TodayHomeView(chart: chart, priorityArea: priorityArea) {
+                GocharGuidanceTabView(
+                    chart: chart,
+                    priorityArea: $priorityArea,
+                    enableParashari: $enableParashari,
+                    enableLaalKitaab: $enableLaalKitaab,
+                    enableBNN: $enableBNN,
+                    enableVedicNum: $enableVedicNum,
+                    enableWesternNum: $enableWesternNum,
+                    onNotify: { showToast($0) }
+                )
+                }
+                .tabItem {
+                    Label("Today", systemImage: "sun.max.fill")
+                }
+                
+                TimelineTabView(chart: chart, priorityArea: priorityArea)
+                    .tabItem {
+                        Label("Timeline", systemImage: "calendar")
+                    }
+                
+                ProfilesTabView(
+                    profiles: $store.profiles,
+                    selectedProfileID: selectedProfileIDBinding,
+                    showingNewProfileSheet: $showingNewProfileSheet,
+                    pdfTheme: $pdfTheme,
+                    onEditProfile: { profile in
+                        editingProfile = profile
+                    },
+                    onExportProfilePDF: { chart in
+                        presentPDF(for: chart)
+                    }
+                )
+                .tabItem {
+                    Label("Profiles", systemImage: "person.2.fill")
+                }
+            }
+            .tint(.cosmicViolet)
+            .fontDesign(.rounded)
+            
             
             if let toast = plannerToastMessage {
                 Text(toast)
@@ -503,7 +508,7 @@ struct ActivityShareSheet: UIViewControllerRepresentable {
 // MARK: - Adaptive Light / Dark Palette
 
 extension Color {
-    static let screenBg = Color(uiColor: .systemGroupedBackground)
+    static let screenBg = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.04, green: 0.05, blue: 0.13, alpha: 1) : UIColor(red: 0.93, green: 0.94, blue: 0.99, alpha: 1) })
     static let cardSurface = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.10, green: 0.11, blue: 0.24, alpha: 1) : UIColor(red: 0.97, green: 0.97, blue: 1.0, alpha: 1) })
     static let elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
     static let amberGold = Color(red: 0.00, green: 0.58, blue: 0.62) // peacock teal
@@ -1349,8 +1354,6 @@ struct KundaliTabView: View {
         }
         let generalForecast = VedicAstrologyEngine.generalLifeForecast(for: chart)
         let avReport = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart)
-        let areaScores = VedicAstrologyEngine.lifeAreaScores(for: chart, on: Date())
-        let decisionBrief = VedicAstrologyEngine.actionDecisionBrief(for: chart, on: Date(), priorityArea: priorityArea)
         let vargottamaSet = Set(avReport.grahaProfiles.filter { $0.isVargottama }.map { $0.graha })
         let vargottamaGrahas = vargottamaSet.map { $0.rawValue }.sorted()
         
@@ -1439,14 +1442,6 @@ struct KundaliTabView: View {
                     )
                     .padding(.horizontal, 2)
                     
-                    SystemConfluenceCard(
-                        summary: ChartPrecisionAnalyzer.confluence(for: chart, on: Date(), priorityArea: priorityArea),
-                        cuspNote: ChartPrecisionAnalyzer.cuspSensitivityNote(for: chart)
-                    )
-                    
-                    ActionDecisionBriefCard(brief: decisionBrief, priorityArea: $priorityArea)
-                    
-                    LifeAreaConfidenceSection(scores: areaScores)
                     
                     if enableVedicNum || enableWesternNum {
                         NumerologyCard(
@@ -2976,5 +2971,30 @@ struct BirthChartEditorSheet: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Timeline (dashas and yearly forecast in one place)
+
+struct TimelineTabView: View {
+    let chart: ComputedChart
+    let priorityArea: String
+    @State private var showForecast = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("Timeline", selection: $showForecast) {
+                Text("Dashas").tag(false)
+                Text("Year forecast").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .padding()
+            if showForecast {
+                ForecastTabView(chart: chart, priorityArea: priorityArea)
+            } else {
+                DashasTabView(chart: chart)
+            }
+        }
+        .background(Color.screenBg)
     }
 }

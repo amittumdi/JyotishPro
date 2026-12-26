@@ -377,29 +377,9 @@ final class VedicAstrologyEngine {
     static func toRad(_ deg: Double) -> Double { deg * .pi / 180.0 }
     static func toDeg(_ rad: Double) -> Double { rad * 180.0 / .pi }
     
-    static func julianDay(from date: Date) -> Double {
-        (date.timeIntervalSince1970 / 86400.0) + 2440587.5
-    }
     
-    static func lahiriAyanamsa(jd: Double) -> Double {
-        let t = (jd - 2451545.0) / 36525.0
-        return 23.857092 + (1.396971 * t) + (0.000308 * t * t)
-    }
     
     /// Computes ayanamsa offset (in degrees) for the chosen system relative to Lahiri/Swiss default
-    static func ayanamsaDelta(for system: AyanamsaSystem, jd: Double) -> Double {
-        switch system {
-        case .lahiri:
-            return 0.0
-        case .raman:
-            // Raman ayanamsa typically trails Lahiri by ~1°23' (1.38°)
-            return -1.38
-        case .trueChitrapaksha:
-            // Slight secular refinement around Spica / Chitrapaksha epoch
-            let t = (jd - 2451545.0) / 36525.0
-            return -0.004 * t
-        }
-    }
     
     /// Exact 3°20' Nakshatra Pada (1..4) and remaining fraction
     static func nakshatraDetails(siderealLon: Double) -> (name: String, pada: Int, lord: Graha, fractionRemaining: Double) {
@@ -1593,9 +1573,6 @@ extension VedicAstrologyEngine {
         [1, 4, 7, 10].contains(house)
     }
     
-    private static func isTrikona(_ house: Int) -> Bool {
-        [1, 5, 9].contains(house)
-    }
     
     private static func houseLord(house: Int, ascendant: Rashi) -> Graha {
         rashiFromIndex(ascendant.rawValue + house - 1).lord
@@ -1645,22 +1622,6 @@ extension VedicAstrologyEngine {
     }
     
     /// Checks whether a house is hemmed by natural benefics (Shubhakartari) or malefics (Papakartari)
-    static func kartariStatus(forHouse house: Int, in planets: [PlanetPosition]) -> String {
-        let prevH = ((house + 10) % 12) + 1
-        let nextH = (house % 12) + 1
-        let benefics: Set<Graha> = [.jupiter, .venus, .mercury]
-        let malefics: Set<Graha> = [.saturn, .mars, .rahu, .ketu]
-        
-        let prevBen = planets.contains { $0.house == prevH && benefics.contains($0.graha) }
-        let nextBen = planets.contains { $0.house == nextH && benefics.contains($0.graha) }
-        if prevBen && nextBen { return "Shubhakartari (Benefic-Hemmed)" }
-        
-        let prevMal = planets.contains { $0.house == prevH && malefics.contains($0.graha) }
-        let nextMal = planets.contains { $0.house == nextH && malefics.contains($0.graha) }
-        if prevMal && nextMal { return "Papakartari (Malefic-Hemmed)" }
-        
-        return "Balanced"
-    }
     
     static func generalLifeForecast(for chart: ComputedChart) -> GeneralLifeForecast {
         let varga = multiVargaSnapshot(for: chart)
@@ -2797,41 +2758,6 @@ struct ChartSynastrySummary {
 
 extension VedicAstrologyEngine {
     
-    static func compareCharts(chartA: ComputedChart, chartB: ComputedChart) -> ChartSynastrySummary {
-        let vargaA = multiVargaSnapshot(for: chartA)
-        let vargaB = multiVargaSnapshot(for: chartB)
-        let forecastA = generalLifeForecast(for: chartA)
-        let forecastB = generalLifeForecast(for: chartB)
-        
-        let bMoonFromA = houseNumber(rashi: chartB.moonRashi, ascendant: chartA.moonRashi)
-        let aMoonFromB = houseNumber(rashi: chartA.moonRashi, ascendant: chartB.moonRashi)
-        
-        let moonRelation: String
-        if bMoonFromA == 1 {
-            moonRelation = "Same Moon Rashi (\(chartA.moonRashi.name)) — strong intuitive resonance"
-        } else if [5, 9].contains(bMoonFromA) || [5, 9].contains(aMoonFromB) {
-            moonRelation = "Trikona Moon link (H\(bMoonFromA) / H\(aMoonFromB)) — natural emotional rapport"
-        } else if [6, 8, 12].contains(bMoonFromA) || [6, 8, 12].contains(aMoonFromB) {
-            moonRelation = "6/8/12 Moon axis (H\(bMoonFromA) / H\(aMoonFromB)) — benefits from clear communication & space"
-        } else {
-            moonRelation = "Moon axis H\(bMoonFromA) / H\(aMoonFromB) — practical, complementary rhythm"
-        }
-        
-        let d9Match = (vargaA.lagnaD9 == vargaB.lagnaD9)
-        let manglikNote = "\(chartA.profile.name): \(forecastA.manglikStatus) • \(chartB.profile.name): \(forecastB.manglikStatus)"
-        let overall = d9Match
-            ? "Shared D9 Navamsha Lagna (\(vargaA.lagnaD9.name)) reinforces long-term alignment and shared values."
-            : "Distinct D9 Navamsha Lagnas (\(vargaA.lagnaD9.name) & \(vargaB.lagnaD9.name)) bring complementary strengths across daily life."
-        
-        return ChartSynastrySummary(
-            profileAName: chartA.profile.name,
-            profileBName: chartB.profile.name,
-            moonSignRelation: moonRelation,
-            navamshaLagnaMatch: d9Match,
-            manglikCrossNote: manglikNote,
-            overallHarmonyNote: overall
-        )
-    }
 }
 
 // MARK: - Muhurtha / Electional Windows & Gochar Transit Scrubber
@@ -3205,20 +3131,4 @@ struct BacktestSnapshotResult: Identifiable {
 
 extension VedicAstrologyEngine {
     
-    static func runBacktest(for chart: ComputedChart, milestones: [BacktestMilestone]) -> [BacktestSnapshotResult] {
-        milestones.map { item in
-            let dasha = activeDashaSummary(for: chart, on: item.date)
-            let tripod = tripodEvaluation(for: chart, area: item.focusArea, on: item.date)
-            let areaScore = lifeAreaScores(for: chart, on: item.date)
-                .first(where: { $0.area == item.focusArea })?.confidencePercent ?? 55
-            let vedhaTag = tripod.hasVedhaObstruction ? ["Vedha Active"] : []
-            return BacktestSnapshotResult(
-                milestone: item,
-                activeDasha: dasha,
-                scorePercent: areaScore,
-                signalAlignment: tripod.signalAlignmentLabel,
-                drivers: tripod.drivers + vedhaTag
-            )
-        }
-    }
 }
