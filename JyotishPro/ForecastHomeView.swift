@@ -54,6 +54,12 @@ struct ForecastHomeView: View {
                 if !care.isEmpty { card("Take care with", .yellow, care.map { "\($0.area.info.name): \($0.area.info.mixed)." }) }
                 if !avoid.isEmpty { card("Avoid", sindoor, avoid.map { "\($0.area.info.name): \($0.area.info.careful)." }) }
 
+                if range == .year, let s = SolarReturn.chart(for: chart, year: cal.component(.year, from: date)) {
+                    card("Your birthday year", marigold, [
+                        "Begins \(s.date.formatted(date: .abbreviated, time: .shortened))",
+                        "Year rising sign: \(s.lagna.name). Muntha: \(s.muntha.name), house \(s.munthaHouse).",
+                        s.summary])
+                }
                 if range == .month {
                     days(engine)
                     if date < Date() { MonthCheck(chart: chart, month: date) }

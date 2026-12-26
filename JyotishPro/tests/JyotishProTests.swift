@@ -24,6 +24,13 @@ final class JyotishProTests: XCTestCase {
         }
     }
 
+    func testSolarReturnBringsSunBack() throws {
+        let date = SolarReturn.moment(for: chart, year: 2026)
+        let then = try XCTUnwrap(chart.planets.first { $0.graha == .sun }).siderealLongitude
+        let now = try XCTUnwrap(VedicAstrologyEngine.todayTransits(for: chart, on: date).first { $0.graha == .sun }).siderealLongitude
+        XCTAssertEqual(now, then, accuracy: 0.001)
+    }
+
     func testEquinoxSunriseAtEquator() {
         let noon = Date(timeIntervalSince1970: 1_774_008_000) // 20 Mar 2026, 12:00 UTC
         let sun = VedicAstrologyEngine.approximateSunriseSunset(for: noon, latitude: 0, longitude: 0, timeZoneIdentifier: "UTC")

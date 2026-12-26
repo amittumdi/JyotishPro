@@ -341,13 +341,8 @@ final class VedicAstrologyEngine {
     }
 
     static func varshikphal(for chart: ComputedChart, year: Int) -> VarshikphalForecast {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = 6
-        comps.day = 15
-        comps.hour = 12
-        let midYearDate = Calendar(identifier: .gregorian).date(from: comps) ?? Date()
-        let transits = todayTransits(for: chart, on: midYearDate)
+        let midYearDate = SolarReturn.moment(for: chart, year: year)
+        let transits = todayTransits(for: chart, on: midYearDate) // solar return of that year
         let av = ashtakavargaPrecisionReport(for: chart)
         let dt = doubleTransitWindowSummary(for: chart, on: midYearDate)
         let wars = grahaYuddhaOutcomes(for: chart)
