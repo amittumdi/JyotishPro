@@ -1625,7 +1625,7 @@ extension VedicAstrologyEngine {
             .jupiter: [1, 2, 3, 4, 7, 8, 10, 11],
             .venus: [2, 5, 6, 9, 10, 11],
             .saturn: [3, 5, 6, 12],
-            .rahu: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]
+            .rahu: [1, 2, 4, 5, 6, 7, 9, 10, 11]
         ],
         .venus: [
             .sun: [8, 11, 12],
@@ -1645,7 +1645,7 @@ extension VedicAstrologyEngine {
             .jupiter: [5, 6, 11, 12],
             .venus: [6, 11, 12],
             .saturn: [3, 5, 6, 11],
-            .rahu: [3, 4, 6, 10, 11, 12]
+            .rahu: [1, 3, 4, 6, 10, 11]
         ]
     ]
     
