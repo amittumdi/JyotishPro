@@ -26,6 +26,7 @@ struct WorksheetView: View {
                     }
                     Text("Lagna \(chart.lagna.name) \(dms(chart.lagnaDegree)), ayanamsa \(dms(chart.ayanamsa))").font(.caption)
                 }
+                ShadbalaSection(chart: chart)
                 Section("Vimshottari dasha") {
                     ForEach(chart.mahadashas) { maha in
                         DisclosureGroup("\(maha.lord.rawValue): \(range(maha))") {

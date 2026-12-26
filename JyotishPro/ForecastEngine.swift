@@ -1,0 +1,110 @@
+import Foundation
+
+enum Level: Int { case careful, mixed, good
+    var word: String { ["Careful", "Mixed", "Good"][rawValue] }
+    static func from(_ s: Double) -> Level { s >= 1 ? .good : (s <= -1 ? .careful : .mixed) }
+}
+
+enum LifeArea: CaseIterable {
+    case career, money, relationships, travel, ease
+    var info: (name: String, houses: [Int], good: String, mixed: String, careful: String) {
+        switch self {
+        case .career: return ("Career", [10, 6], "ask for responsibility or start important work", "finish what is open before adding more", "conflicts with seniors and sudden job moves")
+        case .money: return ("Money", [2, 11], "review income and follow up on what you are owed", "check costs before committing", "lending, speculation and large impulse purchases")
+        case .relationships: return ("Relationships", [7, 5], "have the conversation that matters", "listen before you answer", "arguments and ultimatums")
+        case .travel: return ("Travel and learning", [9, 3, 12], "plan trips, courses or applications", "keep plans flexible", "tight connections and last-minute bookings")
+        case .ease: return ("Ease of life", [1, 4], "use the energy for something new", "keep a steady routine", "overloading yourself")
+        }
+    }
+}
+
+struct Forecast {
+    let areas: [(area: LifeArea, score: Double)]
+    var overall: Level { Level.from(areas.map(\.score).reduce(0, +) / Double(areas.count) * 1.5) }
+}
+
+/// Combines dasha, slow transits, Ashtakavarga and (for a day) the Moon. Weights are this app's own.
+struct ForecastEngine {
+    let chart: ComputedChart
+    private let bindus: [Int]
+
+    init(chart: ComputedChart) {
+        self.chart = chart
+        bindus = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart).sarvashtakavargaBindus
+    }
+
+    private func house(_ r: Rashi, from base: Rashi) -> Int { (r.rawValue - base.rawValue + 12) % 12 + 1 }
+
+    private func touches(_ g: Graha, at h: Int, _ target: Int) -> Bool {
+        let reach: [Int] = g == .mars ? [1, 4, 7, 8] : g == .jupiter ? [1, 5, 7, 9] : g == .saturn ? [1, 3, 7, 10] : [1, 7]
+        return reach.contains((target - h + 12) % 12 + 1)
+    }
+
+    private func dashaLords(_ date: Date) -> [(Graha, Double)] {
+        guard let maha = chart.mahadashas.first(where: { $0.startDate <= date && date < $0.endDate }),
+              let antar = VedicAstrologyEngine.subPeriods(for: maha, childLevelName: "Antardasha")
+                .first(where: { $0.startDate <= date && date < $0.endDate }) else { return [] }
+        return [(maha.lord, 0.7), (antar.lord, 1.0)]
+    }
+
+    private func sample(_ date: Date, daily: Bool) -> [Double] {
+        let sky = VedicAstrologyEngine.todayTransits(for: chart, on: date)
+        let lords = dashaLords(date)
+        return LifeArea.allCases.map { area in
+            let houses = area.info.houses
+            var score = 0.0
+            for (lord, weight) in lords {
+                guard let p = chart.planets.first(where: { $0.graha == lord }) else { continue }
+                let h = house(p.rashi, from: chart.lagna)
+                let linked = houses.contains { target in
+                    touches(lord, at: h, target) || VedicAstrologyEngine.rashiFromIndex((chart.lagna.rawValue + target - 2) % 12 + 1).lord == lord
+                }
+                if linked { score += ([6, 8, 12].contains(h) || p.dignityStatus == .debilitated) ? -weight : weight }
+            }
+            for p in sky where p.graha == .jupiter || p.graha == .saturn {
+                let h = house(p.rashi, from: chart.lagna)
+                if houses.contains(where: { touches(p.graha, at: h, $0) }) {
+                    score += p.graha == .jupiter ? 1 : -0.5
+                    let points = bindus[p.rashi.rawValue - 1]
+                    if points >= 30 { score += 0.5 } else if points <= 25 { score -= 0.5 }
+                }
+                if p.graha == .saturn && [12, 1, 2].contains(house(p.rashi, from: chart.moonRashi)) { score -= 0.5 }
+            }
+            if daily, let moon = sky.first(where: { $0.graha == .moon }) {
+                let h = house(moon.rashi, from: chart.moonRashi)
+                score += [1, 3, 6, 7, 10, 11].contains(h) ? 0.7 : (h == 8 ? -2 : -0.3)
+                if let birth = chart.planets.first(where: { $0.graha == .moon }) {
+                    let count = (VedicAstrologyEngine.nakshatraIndex(for: moon.siderealLongitude)
+                        - VedicAstrologyEngine.nakshatraIndex(for: birth.siderealLongitude) + 27) % 9 + 1
+                    score += [3, 5, 7].contains(count) ? -0.8 : (count == 1 ? 0 : 0.5)
+                }
+            }
+            return score
+        }
+    }
+
+    private func build(_ samples: [[Double]]) -> Forecast {
+        Forecast(areas: LifeArea.allCases.enumerated().map { i, a in
+            (a, samples.map { $0[i] }.reduce(0, +) / Double(max(1, samples.count)))
+        })
+    }
+
+    func day(_ date: Date) -> Forecast { build([sample(date, daily: true)]) }
+
+    /// Four points across the month, so a mid-month change is not missed.
+    func month(_ date: Date) -> Forecast {
+        let cal = Calendar(identifier: .gregorian)
+        var c = cal.dateComponents([.year, .month], from: date)
+        return build([3, 10, 17, 24].compactMap { d -> [Double]? in
+            c.day = d
+            return cal.date(from: c).map { sample($0, daily: false) }
+        })
+    }
+
+    func year(_ year: Int) -> [(date: Date, forecast: Forecast)] {
+        (1...12).compactMap { m in
+            Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: m, day: 15))
+                .map { ($0, month($0)) }
+        }
+    }
+}

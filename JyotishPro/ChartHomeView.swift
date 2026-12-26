@@ -2,9 +2,8 @@ import SwiftUI
 
 
 /// Birth chart with live transits, a time dial and aspects in plain words.
-struct ChartHomeView<Details: View>: View {
+struct ChartHomeView: View {
     let chart: ComputedChart
-    @ViewBuilder var details: () -> Details
 
     private enum Step: String, CaseIterable { case day = "Days", month = "Months", year = "Years" }
     @State private var step = Step.day
@@ -12,7 +11,6 @@ struct ChartHomeView<Details: View>: View {
     @State private var dragStart: Int?
     @State private var selected: Graha = .saturn
     @State private var fromMoon = false
-    @State private var showingDetails = false
 
     private var date: Date {
         let unit: Calendar.Component = step == .day ? .day : step == .month ? .month : .year
@@ -85,21 +83,12 @@ struct ChartHomeView<Details: View>: View {
                     .background(panel, in: RoundedRectangle(cornerRadius: 20))
                 }
 
-                Button("Ashtakavarga, numerology and PDF") { showingDetails = true }
-                    .frame(maxWidth: .infinity)
-                    .tint(marigold)
             }
             .padding()
         }
         .foregroundColor(ivory)
         .background(ink.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .sheet(isPresented: $showingDetails) {
-            VStack(spacing: 0) {
-                Button("Done") { showingDetails = false }.padding()
-                details()
-            }
-        }
     }
 
     private var dial: some View {

@@ -1,13 +1,11 @@
 import SwiftUI
 
-struct ProfilesHomeView<Details: View>: View {
+struct ProfilesHomeView: View {
     @Binding var profiles: [BirthProfile]
     @Binding var selectedID: UUID
     let onAdd: () -> Void
     let onEdit: (BirthProfile) -> Void
     let onExport: (BirthProfile) -> Void
-    @ViewBuilder var details: () -> Details
-    @State private var showingDetails = false
 
     var body: some View {
         List {
@@ -38,16 +36,9 @@ struct ProfilesHomeView<Details: View>: View {
                 }.listRowBackground(panel)
             }
             Button("Add a chart", action: onAdd).tint(marigold).listRowBackground(panel)
-            Button("PDF style and more") { showingDetails = true }.tint(marigold).listRowBackground(panel)
         }
         .scrollContentBackground(.hidden)
         .background(ink.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .sheet(isPresented: $showingDetails) {
-            VStack(spacing: 0) {
-                Button("Done") { showingDetails = false }.padding()
-                details()
-            }
-        }
     }
 }

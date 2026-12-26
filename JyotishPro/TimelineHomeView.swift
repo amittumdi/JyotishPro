@@ -3,11 +3,7 @@ import SwiftUI
 /// Life periods as one vertical line, with the running period opened up.
 struct TimelineTabView: View {
     let chart: ComputedChart
-    let priorityArea: String
     @State private var open: Int?
-    @State private var sheet: Sheet?
-
-    private enum Sheet: String, Identifiable { case year, levels; var id: String { rawValue } }
 
     var body: some View {
         let now = Date()
@@ -35,40 +31,52 @@ struct TimelineTabView: View {
                                 ProgressView(value: now.timeIntervalSince(maha.startDate), total: maha.endDate.timeIntervalSince(maha.startDate)).tint(marigold)
                             }
                             if expanded {
-                                ForEach(VedicAstrologyEngine.subPeriods(for: maha, childLevelName: "Antardasha")) { a in
-                                    let live = a.startDate <= now && now < a.endDate
-                                    HStack { Text(a.lord.rawValue).bold(); Spacer(); Text(range(a)) }
-                                        .font(.caption)
-                                        .padding(8)
-                                        .background(live ? marigold.opacity(0.25) : panel, in: RoundedRectangle(cornerRadius: 10))
-                                }
+                                ForEach(VedicAstrologyEngine.subPeriods(for: maha, childLevelName: "Antardasha")) { PeriodRow(slot: $0, depth: 1) }
                             }
                         }
                         .padding(.bottom, 20)
                     }
                 }
-                HStack {
-                    Button("Year forecast") { sheet = .year }
-                    Spacer()
-                    Button("All dasha levels") { sheet = .levels }
-                }.tint(marigold)
             }
             .padding()
         }
         .foregroundColor(ivory)
         .background(ink.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .sheet(item: $sheet) { s in
-            VStack(spacing: 0) {
-                Button("Done") { sheet = nil }.padding()
-                if s == .year { ForecastTabView(chart: chart, priorityArea: priorityArea) }
-                else { DashasTabView(chart: chart) }
-            }
-        }
     }
 
     private func range(_ s: DashaSlot) -> String {
         let f = Date.FormatStyle.dateTime.month(.abbreviated).year()
         return "\(s.startDate.formatted(f)) to \(s.endDate.formatted(f))"
+    }
+}
+
+/// One sub-period; tap to open the level below it.
+struct PeriodRow: View {
+    let slot: DashaSlot
+    let depth: Int
+    @State private var open = false
+
+    var body: some View {
+        let live = slot.startDate <= Date() && Date() < slot.endDate
+        let f = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        VStack(alignment: .leading, spacing: 6) {
+            Button { open.toggle() } label: {
+                HStack {
+                    Text(slot.lord.rawValue).bold()
+                    Spacer()
+                    Text("\(slot.startDate.formatted(f)) to \(slot.endDate.formatted(f))")
+                    if depth < 3 { Image(systemName: open ? "chevron.down" : "chevron.right") }
+                }
+                .font(.caption).foregroundColor(ivory)
+                .padding(8)
+                .background(live ? marigold.opacity(0.25) : panel, in: RoundedRectangle(cornerRadius: 10))
+            }
+            if open && depth < 3 {
+                ForEach(depth == 1 ? VedicAstrologyEngine.subPeriods(for: slot, childLevelName: "Pratyantar")
+                        : VedicAstrologyEngine.monthlyPeriods(for: slot)) { PeriodRow(slot: $0, depth: depth + 1) }
+                    .padding(.leading, 12)
+            }
+        }
     }
 }
