@@ -32,12 +32,14 @@ struct ForecastEngine {
     private let useNadi: Bool
     private let bindus: [Int]
     private let combust: Set<String>
+    private let bhinna: [Graha: [Int]]
 
     init(chart: ComputedChart, useNadi: Bool = true) {
         self.chart = chart
         self.useNadi = useNadi
         let report = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart)
         bindus = report.sarvashtakavargaBindus
+        bhinna = report.bhinnaBindus
         combust = Set(report.grahaProfiles.filter { $0.isCombust }.map { $0.graha.rawValue })
     }
 
@@ -77,6 +79,13 @@ struct ForecastEngine {
         default: break
         }
         if combust.contains(g.rawValue) { score -= 0.4 }
+        // Navamsha (D9) shows whether the birth-chart promise holds up
+        let exaltation: [Graha: Int] = [.sun: 1, .moon: 2, .mars: 10, .mercury: 6, .jupiter: 4, .venus: 12, .saturn: 7]
+        if let high = exaltation[g] {
+            let ninth = VedicAstrologyEngine.navamshaRashi(for: p.siderealLongitude)
+            if ninth.rawValue == high || ninth.lord == g { score += 0.3 }
+            if ninth.rawValue == (high + 5) % 12 + 1 { score -= 0.4 }
+        }
         return score
     }
 
@@ -117,6 +126,8 @@ struct ForecastEngine {
             } else {
                 score -= weight * 0.6
             }
+            // A transit gives more where the planet has its own Ashtakavarga points
+            if let points = bhinna[p.graha] { score += Double(points[p.rashi.rawValue - 1] - 4) * weight * 0.25 }
             if p.graha == .saturn {
                 if [12, 1, 2].contains(h) { score -= h == 1 ? 1.5 : 1.0 } // Sade Sati
                 if h == 8 { score -= 1.2 } // Ashtama Shani
@@ -195,7 +206,7 @@ struct ForecastEngine {
     /// What is typical for this chart over 12 years, so colours show how a period differs from it.
     private func usual(daily: Bool) -> Usual {
         let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
-        let key = "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) v2 \(useNadi) \(daily) \(thisYear)"
+        let key = "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) v3 \(useNadi) \(daily) \(thisYear)"
         if let saved = Self.cache[key] { return saved }
         guard let start = Calendar(identifier: .gregorian).date(from: DateComponents(year: thisYear - 6, month: 1, day: 1, hour: 12)) else { return [] }
         // 31-day steps also move through different Moon positions
@@ -237,6 +248,32 @@ struct ForecastEngine {
         (1...12).compactMap { m in
             Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: m, day: 15))
                 .map { ($0, month($0)) }
+        }
+    }
+}
+
+// MARK: - Dasha traffic lights
+
+extension ForecastEngine {
+    /// Birth-chart rating of a period. `lords` runs from the major period downwards.
+    func periodRating(_ lords: [Graha]) -> (level: Level, advice: String) {
+        guard let last = lords.last, let p = natal(last) else { return (.mixed, "") }
+        var score = 0.0
+        for (i, lord) in lords.enumerated() {
+            let weight = i == lords.count - 1 ? 1.0 : 0.5
+            score += weight * strength(lord)
+            if i > 0, let own = natal(lord), let above = natal(lords[i - 1]),
+               [6, 8, 12].contains(house(own.rashi, from: above.rashi)) { score -= 0.5 }
+        }
+        let topics = ["health and self", "savings and family", "effort and siblings", "home and mother",
+                      "study and children", "work load, debts and health", "partnership", "sudden change",
+                      "learning and guidance", "career", "income and friends", "expenses and rest"]
+        let topic = topics[house(p.rashi, from: chart.lagna) - 1]
+        let level: Level = score >= 0.6 ? .good : (score <= -0.6 ? .careful : .mixed)
+        switch level {
+        case .good: return (level, "Do: take initiative in \(topic). Avoid: letting the chance drift.")
+        case .mixed: return (level, "Do: plan around \(topic). Avoid: big promises before checking.")
+        case .careful: return (level, "Do: protect \(topic) and keep routines. Avoid: avoidable risks and rushed decisions.")
         }
     }
 }

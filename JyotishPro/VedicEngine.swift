@@ -1558,6 +1558,7 @@ struct AshtakavargaPrecisionReport {
     let sarvashtakavargaBindus: [Int] // 12 elements (Aries..Pisces)
     let shodhanaSarvaBindus: [Int] // After Trikona & Ekadhipatya Shodhana
     let grahaProfiles: [GrahaPrecisionProfile]
+    let bhinnaBindus: [Graha: [Int]] // each planet's own points, Aries..Pisces
     let strongRashisSummary: String
     let cautionRashisSummary: String
 }
@@ -1726,6 +1727,7 @@ extension VedicAstrologyEngine {
         var sarvaTotals = Array(repeating: 0, count: 12)
         var shodhanaSarvaTotals = Array(repeating: 0, count: 12)
         var profiles: [GrahaPrecisionProfile] = []
+        var bhinna: [Graha: [Int]] = [:]
         
         for target in sevenGrahas {
             var bavaCounts = Array(repeating: 0, count: 12)
@@ -1804,6 +1806,7 @@ extension VedicAstrologyEngine {
             else if clamped >= 50 { label = "Balanced / Functional" }
             else { label = "Challenged / Needs Timing" }
             
+            bhinna[target] = bavaCounts
             profiles.append(GrahaPrecisionProfile(
                 graha: target,
                 isVargottama: isVargottama,
@@ -1833,6 +1836,7 @@ extension VedicAstrologyEngine {
             sarvashtakavargaBindus: sarvaTotals,
             shodhanaSarvaBindus: shodhanaSarvaTotals,
             grahaProfiles: profiles,
+            bhinnaBindus: bhinna,
             strongRashisSummary: strongSigns.isEmpty ? "Balanced 25–29 SAV across signs" : strongSigns.joined(separator: ", "),
             cautionRashisSummary: cautionSigns.isEmpty ? "No low-SAV bottleneck signs" : cautionSigns.joined(separator: ", ")
         )
