@@ -3,6 +3,8 @@
 //  JyotishPro
 //
 
+#if os(iOS)
+
 import UIKit
 import SwiftUI
 
@@ -855,3 +857,4 @@ enum KundaliPDFExporter {
         }
     }
 }
+#endif

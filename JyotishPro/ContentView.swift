@@ -621,6 +621,8 @@ struct PrecisionSynthesisBanner: View {
     }
 }
 
+// MARK: - Action & Decision Brief under Main Tab "Kundali"
+
 struct ActionDecisionBriefCard: View {
     let brief: ActionDecisionBrief
     @Binding var priorityArea: String
@@ -1231,6 +1233,10 @@ private struct KundaliInteractiveChartSection: View {
                 baseRashi: displayedBaseRashi
             )
 
+            /*
+             
+// MARK: Planet Shift (Natal → Scrubbed Transit) on Kundali TAB
+             
             if overlayMode == .overlay {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -1273,7 +1279,9 @@ private struct KundaliInteractiveChartSection: View {
                 }
                 .padding()
                 .modernCard(accented: true)
+         
             }
+            */
         }
     }
 }
@@ -1399,11 +1407,15 @@ struct KundaliTabView: View {
                         aspectSelection: $aspectSelection
                     )
                     
+                    
                     AshtakavargaHeatmapCard(
                         bindus: avReport.sarvashtakavargaBindus,
                         lagna: chart.lagna
                     )
                     
+                    /*
+                     
+// MARK: Ashtakavarga & Vargottama Snapshot on Kundali View Tab 
                     PrecisionSynthesisBanner(
                         title: "Ashtakavarga & Vargottama Snapshot",
                         synthesis: "Strong SAV: \(avReport.strongRashisSummary) • Caution SAV: \(avReport.cautionRashisSummary)",
@@ -1411,6 +1423,8 @@ struct KundaliTabView: View {
                     )
                     .padding(.horizontal, 2)
                     
+                     
+                     
                     SystemConfluenceCard(
                         summary: ChartPrecisionAnalyzer.confluence(for: chart, on: Date(), priorityArea: priorityArea),
                         cuspNote: ChartPrecisionAnalyzer.cuspSensitivityNote(for: chart)
@@ -1427,7 +1441,11 @@ struct KundaliTabView: View {
                             showWestern: enableWesternNum
                         )
                     }
+                     */
                     
+// MARK: Graha Dreegs, Strenth & Dignity
+                    
+                    /*
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Graha Degrees, Strength & Dignity (Lahiri \(String(format: "%.2f°", chart.ayanamsa)))")
                             .font(.headline)
@@ -1499,6 +1517,10 @@ struct KundaliTabView: View {
                     }
                     .padding()
                     .modernCard()
+                     
+                     */
+   
+// MARK: General Life Forecast & Yoga
                     
                     VStack(alignment: .leading, spacing: 12) {
                         Text("General Life Forecast & Yogas")
@@ -1805,8 +1827,11 @@ struct AshtakavargaHeatmapCard: View {
         return .debilitatedCrimson
     }
     
+    
     var body: some View {
+        /*
         let total = bindus.reduce(0, +)
+        
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label("12-Sign Support Map (SAV)", systemImage: "square.grid.4x3.fill")
@@ -1851,6 +1876,9 @@ struct AshtakavargaHeatmapCard: View {
         }
         .padding()
         .modernCard()
+        
+        */
+     
     }
 }
 
@@ -2349,11 +2377,14 @@ struct GocharGuidanceTabView: View {
                     .padding()
                     .modernCard(accented: true)
                     
+// Mark: Tara Bala & Ashtakavarga Window
+                    /*
                     PrecisionSynthesisBanner(
                         title: "Tara Bala & Ashtakavarga Window",
                         synthesis: precisionTransit.guidanceNote,
                         subtitle: "Active Dasha: \(digest.activeDashaLabel)"
                     )
+                     */
                     
                     SystemConfluenceCard(
                         summary: ChartPrecisionAnalyzer.confluence(for: chart, on: Date(), priorityArea: priorityArea),
@@ -2385,10 +2416,13 @@ struct GocharGuidanceTabView: View {
                             )
                         }
                     )
-                    
+// Mark: Tara Bala & Ashtakavarga Window
+                    /*
+ 
                     UpcomingIngressCard(
                         events: VedicAstrologyEngine.upcomingTransits(for: chart, from: today, daysAhead: 180)
                     )
+                     */
                     
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Prediction Engine Switchboard")
@@ -2591,6 +2625,8 @@ struct MuhurthaWindowsCard: View {
         .modernCard()
     }
 }
+
+// Mark: Upcoming Sign Shifts (Next 180 Days)
 
 struct UpcomingIngressCard: View {
     let events: [TransitIngressEvent]
