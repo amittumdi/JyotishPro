@@ -27,9 +27,11 @@ struct Forecast {
 struct ForecastEngine {
     let chart: ComputedChart
     private let bindus: [Int]
+    private let useNadi: Bool
 
-    init(chart: ComputedChart) {
+    init(chart: ComputedChart, useNadi: Bool = true) {
         self.chart = chart
+        self.useNadi = useNadi
         bindus = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart).sarvashtakavargaBindus
     }
 
@@ -70,6 +72,7 @@ struct ForecastEngine {
                 }
                 if p.graha == .saturn && [12, 1, 2].contains(house(p.rashi, from: chart.moonRashi)) { score -= 0.5 }
             }
+            if useNadi { score += nadi(area, sky) }
             if daily, let moon = sky.first(where: { $0.graha == .moon }) {
                 let h = house(moon.rashi, from: chart.moonRashi)
                 score += [1, 3, 6, 7, 10, 11].contains(h) ? 0.7 : (h == 8 ? -2 : -0.3)
@@ -80,6 +83,26 @@ struct ForecastEngine {
                 }
             }
             return score
+        }
+    }
+
+    /// Simplified Bhrigu Nandi Nadi: slow planets in the 1st, 5th, 7th or 9th sign from the area's natal significator.
+    private func nadi(_ area: LifeArea, _ sky: [PlanetPosition]) -> Double {
+        let karaka: Graha
+        switch area {
+        case .career: karaka = .saturn
+        case .money, .relationships: karaka = .venus
+        case .travel: karaka = .rahu
+        case .ease: karaka = .moon
+        }
+        guard let natal = chart.planets.first(where: { $0.graha == karaka }) else { return 0 }
+        return sky.reduce(0) { total, p in
+            guard [1, 5, 7, 9].contains(house(p.rashi, from: natal.rashi)) else { return total }
+            switch p.graha {
+            case .jupiter: return total + 0.8
+            case .saturn, .rahu, .ketu: return total - 0.4
+            default: return total
+            }
         }
     }
 
