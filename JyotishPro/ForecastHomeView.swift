@@ -58,6 +58,9 @@ struct ForecastHomeView: View {
                     days(engine)
                     if date < Date() { MonthCheck(chart: chart, month: date) }
                 }
+                let needsCare = (avoid + care).prefix(2).map { "\($0.area.info.name): \($0.area.remedy)" }
+                if !needsCare.isEmpty { card("Simple remedies", marigold, needsCare + ["These are traditional practices for reflection, not guaranteed fixes."]) }
+
                 Text("The year at a glance").font(.headline)
                 LazyVGrid(columns: Array(repeating: GridItem(), count: 6), spacing: 12) {
                     ForEach(months, id: \.date) { m in
@@ -149,5 +152,18 @@ struct ForecastHomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(panel, in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+extension LifeArea {
+    /// Free or low-cost practices, loosely tied to the area's traditional significator.
+    var remedy: String {
+        switch self {
+        case .career: return "On Saturdays, help someone who does hard manual work, and clear one overdue task."
+        case .money: return "On Fridays, review your spending and give a small amount you can easily afford."
+        case .relationships: return "Do one kind thing without being asked, and pause before replying in anger."
+        case .travel: return "Check documents and bookings twice, and leave extra time."
+        case .ease: return "Spend ten quiet minutes each morning, and keep a regular sleep time."
+        }
     }
 }
