@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension Color {
-    static let cosmicViolet = Color(red: 0.29, green: 0.25, blue: 0.75)
-    static let cosmicPink = Color(red: 0.00, green: 0.58, blue: 0.62)
+    nonisolated static let cosmicViolet = Color(red: 0.29, green: 0.25, blue: 0.75)
+    nonisolated static let cosmicPink = Color(red: 0.00, green: 0.58, blue: 0.62)
 }
 
 extension LinearGradient {

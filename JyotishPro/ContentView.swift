@@ -93,6 +93,11 @@ struct ContentView: View {
         let chart = activeChart
         return ZStack(alignment: .bottom) {
             TabView {
+                HomeView(chart: chart)
+                    .tabItem {
+                        Label("Home", systemImage: "house.fill")
+                    }
+
                 VStack(spacing: 0) {
             ChartToolbar(chart: chart, trueNode: $trueNode)
                 ChartHomeView(chart: chart)

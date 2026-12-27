@@ -62,7 +62,10 @@ struct ForecastHomeView: View {
                         s.summary])
                 }
                 if range == .month {
-                    days(engine)
+                    DayCalendar(chart: chart, month: date) { day in
+                        date = day
+                        range = .day
+                    }
                     if date < Date() { MonthCheck(chart: chart, month: date) }
                 }
                 let needsCare = (avoid + care).prefix(2).map { "\($0.area.info.name): \($0.area.remedy)" }
@@ -113,35 +116,6 @@ struct ForecastHomeView: View {
     private func move(_ n: Int) {
         let unit: Calendar.Component = range == .day ? .day : range == .month ? .month : .year
         date = Calendar.current.date(byAdding: unit, value: n, to: date) ?? date
-    }
-
-    /// Daily levels for the shown month; tap a date to open that day.
-    private func days(_ engine: ForecastEngine) -> some View {
-        let cal = Calendar.current
-        let start = cal.dateInterval(of: .month, for: date)?.start ?? date
-        let count = cal.range(of: .day, in: .month, for: date)?.count ?? 30
-        let all: [(date: Date, level: Level)] = (0..<count).compactMap { n in
-            cal.date(byAdding: .day, value: n, to: start)
-                .flatMap { cal.date(byAdding: .hour, value: 12, to: $0) }
-                .map { ($0, engine.day($0).overall) }
-        }
-        return VStack(alignment: .leading, spacing: 10) {
-            ForEach([Level.good, Level.careful], id: \.self) { level in
-                Text(level == .good ? "Better days" : "Harder days").font(.headline).foregroundColor(level.color)
-                let picked = all.filter { $0.level == level }
-                if picked.isEmpty { Text("None stand out this month.").font(.subheadline) }
-                LazyVGrid(columns: Array(repeating: GridItem(), count: 7), spacing: 8) {
-                    ForEach(picked, id: \.date) { item in
-                        Button { date = item.date; range = .day } label: {
-                            Text(item.date.formatted(.dateTime.day()))
-                                .font(.subheadline.bold())
-                                .frame(width: 36, height: 36)
-                                .background(level.color.opacity(0.3), in: Circle())
-                        }.foregroundColor(ivory)
-                    }
-                }
-            }
-        }
     }
 
     private var times: some View {
