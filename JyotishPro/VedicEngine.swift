@@ -752,72 +752,6 @@ final class VedicAstrologyEngine {
     
     // MARK: - Degree & Retrograde-Aware Bhrigu Nandi Nadi (BNN) Module
     
-    static func bhriguNandiNadiPredictions(for chart: ComputedChart) -> [BNNTrinePrediction] {
-        let groups: [(String, [Rashi], String)] = [
-            (
-                "East (Fire — Aries, Leo, Sagittarius)",
-                [.aries, .leo, .sagittarius],
-                "Governs leadership authority, role visibility, and decisive action."
-            ),
-            (
-                "South (Earth — Taurus, Virgo, Capricorn)",
-                [.taurus, .virgo, .capricorn],
-                "Governs wealth creation, operational execution, and tangible career delivery."
-            ),
-            (
-                "West (Air — Gemini, Libra, Aquarius)",
-                [.gemini, .libra, .aquarius],
-                "Governs negotiations, partnerships, contracts, and strategic communication."
-            ),
-            (
-                "North (Water — Cancer, Scorpio, Pisces)",
-                [.cancer, .scorpio, .pisces],
-                "Governs emotional resilience, home peace, intuition, and inner recovery."
-            )
-        ]
-        
-        return groups.map { dir, signs, baseMeaning in
-            let matching = chart.planets
-                .filter { signs.contains($0.rashi) }
-                .sorted { $0.degreeInSign < $1.degreeInSign }
-            
-            if matching.isEmpty {
-                return BNNTrinePrediction(
-                    direction: dir,
-                    degreeChain: "No natal Grahas in this trine",
-                    prediction: "\(baseMeaning) Triggered dynamically when transit Grahas enter \(signs.map(\.name).joined(separator: ", "))."
-                )
-            }
-            
-            let chain = matching
-                .map { p in
-                    let dirTag = p.isRetrograde ? "R←" : "→"
-                    return "\(p.graha.shortCode) (\(p.rashi.name.prefix(3)) \(String(format: "%.1f°", p.degreeInSign)) \(dirTag))"
-                }
-                .joined(separator: " • ")
-            
-            let retroPlanets = matching.filter { $0.isRetrograde && $0.graha != .rahu && $0.graha != .ketu }
-            let first = matching.first!
-            let last = matching.last!
-            
-            let motionNote: String
-            if matching.count > 1 {
-                motionNote = " Direct progression runs from \(first.graha.rawValue) (\(String(format: "%.1f°", first.degreeInSign))) toward \(last.graha.rawValue) (\(String(format: "%.1f°", last.degreeInSign)))."
-            } else {
-                motionNote = " Anchored by \(first.graha.rawValue) at \(String(format: "%.1f°", first.degreeInSign)) in \(first.rashi.name)."
-            }
-            
-            let retroNote = retroPlanets.isEmpty
-                ? ""
-                : " Retrograde \(retroPlanets.map(\.graha.rawValue).joined(separator: ", ")) reviews earlier degree themes and revisits prior commitments."
-            
-            return BNNTrinePrediction(
-                direction: dir,
-                degreeChain: chain,
-                prediction: baseMeaning + motionNote + retroNote
-            )
-        }
-    }
 }
 
 // MARK: - Native Location Autocomplete (MapKit)
@@ -1958,45 +1892,6 @@ extension VedicAstrologyEngine {
             .map { $0.graha }
     }
     
-    static func precisionYearlySynthesis(for chart: ComputedChart, year: Int) -> String {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = 6
-        comps.day = 15
-        comps.hour = 12
-        let midYear = Calendar(identifier: .gregorian).date(from: comps) ?? Date()
-
-        let av = ashtakavargaPrecisionReport(for: chart)
-        let transits = todayTransits(for: chart, on: midYear)
-        let jupH = transits.first(where: { $0.graha == .jupiter })?.house ?? 9
-        let satH = transits.first(where: { $0.graha == .saturn })?.house ?? 4
-        let dashaCtx = activeDashaContext(for: chart, on: midYear)
-        let vargottamaNames = av.grahaProfiles.filter { $0.isVargottama }.map { $0.graha.rawValue }
-        let vargoText = vargottamaNames.isEmpty ? "balanced inner strengths" : "core strengths in \(vargottamaNames.joined(separator: ", "))"
-
-        return "You are moving through your \(dashaCtx.label). Growth energy highlights \(housePlainMeaning(jupH)) (House \(jupH)), while long-term discipline focuses on \(housePlainMeaning(satH)) (House \(satH)), backed by \(vargoText)."
-    }
-
-    static func precisionMonthlySynthesis(for chart: ComputedChart, year: Int, month: Int) -> String {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = month
-        comps.day = 15
-        comps.hour = 12
-        let sampleDate = Calendar(identifier: .gregorian).date(from: comps) ?? Date()
-
-        let transits = todayTransits(for: chart, on: sampleDate)
-        let sunH = transits.first(where: { $0.graha == .sun })?.house ?? 1
-        let mercH = transits.first(where: { $0.graha == .mercury })?.house ?? 1
-        let dashaCtx = activeDashaContext(for: chart, on: sampleDate)
-        let retroList = retrogradeTransits(for: chart, on: sampleDate)
-        let retroText = retroList.isEmpty
-            ? "Forward momentum—good for steady progress"
-            : "\(retroList.map { $0.rawValue }.joined(separator: ", ")) retrograde—review details & avoid rushing"
-
-        return "[\(dashaCtx.label)] Spotlight on \(housePlainMeaning(sunH)) (Sun H\(sunH)) & planning around \(housePlainMeaning(mercH)) • \(retroText)."
-    }
-
     static func precisionDailyDigest(
         for chart: ComputedChart,
         on date: Date = Date(),
@@ -2396,15 +2291,6 @@ extension VedicAstrologyEngine {
 
 // MARK: - Two-Chart Synastry & Compatibility Lens
 
-struct ChartSynastrySummary {
-    let profileAName: String
-    let profileBName: String
-    let moonSignRelation: String
-    let navamshaLagnaMatch: Bool
-    let manglikCrossNote: String
-    let overallHarmonyNote: String
-}
-
 extension VedicAstrologyEngine {
     
 }
@@ -2442,18 +2328,6 @@ struct MuhurthaWindow: Identifiable {
     let ratingLabel: String
     let note: String
     var isRahuKalam: Bool = false
-}
-
-struct TransitIngressEvent: Identifiable {
-    let id = UUID()
-    let date: Date
-    let graha: Graha
-    let fromRashi: Rashi
-    let toRashi: Rashi
-    let houseFromLagna: Int
-    let savBindu: Int
-    let isRetrograde: Bool
-    let summary: String
 }
 
 extension VedicAstrologyEngine {
@@ -2631,174 +2505,16 @@ extension VedicAstrologyEngine {
         return windows
     }
     
-    /// Refines a sign-change date to a narrower 2-hour window around the crossing
-    static func refineIngressTimestamp(
-        for chart: ComputedChart,
-        graha: Graha,
-        around date: Date,
-        toRashi: Rashi
-    ) -> Date {
-        var low = date.addingTimeInterval(-86400.0)
-        var high = date
-        for _ in 0..<6 {
-            let mid = low.addingTimeInterval(high.timeIntervalSince(low) * 0.5)
-            let pos = todayTransits(for: chart, on: mid).first(where: { $0.graha == graha })
-            if pos?.rashi == toRashi {
-                high = mid
-            } else {
-                low = mid
-            }
-        }
-        return high
-    }
     
-    /// Scans upcoming sign ingresses for slow/medium transits over the next N days (default 180 days)
-    static func upcomingTransits(for chart: ComputedChart, from startDate: Date = Date(), daysAhead: Int = 180) -> [TransitIngressEvent] {
-        let trackedGrahas: [Graha] = [.mars, .mercury, .jupiter, .venus, .saturn, .rahu]
-        let av = ashtakavargaPrecisionReport(for: chart)
-        var events: [TransitIngressEvent] = []
-        
-        var prevPositions = todayTransits(for: chart, on: startDate)
-        let stepSeconds: TimeInterval = 86400.0
-        let totalSteps = max(1, daysAhead)
-        
-        for step in 1...totalSteps {
-            let sampleDate = startDate.addingTimeInterval(Double(step) * stepSeconds)
-            let currentPositions = todayTransits(for: chart, on: sampleDate)
-            
-            for g in trackedGrahas {
-                guard let prev = prevPositions.first(where: { $0.graha == g }),
-                      let curr = currentPositions.first(where: { $0.graha == g }),
-                      prev.rashi != curr.rashi else { continue }
-                
-                let exactDate = refineIngressTimestamp(for: chart, graha: g, around: sampleDate, toRashi: curr.rashi)
-                let sav = av.sarvashtakavargaBindus[max(0, min(11, curr.rashi.rawValue - 1))]
-                let dirLabel = curr.isRetrograde ? "Retrograde into" : "Enters"
-                events.append(TransitIngressEvent(
-                    date: exactDate,
-                    graha: g,
-                    fromRashi: prev.rashi,
-                    toRashi: curr.rashi,
-                    houseFromLagna: curr.house,
-                    savBindu: sav,
-                    isRetrograde: curr.isRetrograde,
-                    summary: "\(g.rawValue) \(dirLabel) \(curr.rashi.name) (House \(curr.house), SAV \(sav))"
-                ))
-            }
-            
-            prevPositions = currentPositions
-        }
-        
-        return events
-    }
 }
 
 // MARK: - Actionable Decision Briefs & Tripod Overlaps
 
-struct ActionDecisionBrief {
-    let headline: String
-    let doMoreOf: [String]
-    let paceYourselfOn: [String]
-    let dashaTransitNote: String
-}
-
 extension VedicAstrologyEngine {
     
-    static func actionDecisionBrief(
-        for chart: ComputedChart,
-        on date: Date = Date(),
-        priorityArea: String = "Career & Leadership"
-    ) -> ActionDecisionBrief {
-        let scores = lifeAreaScores(for: chart, on: date)
-        let areaKey = priorityArea.lowercased()
-        let topArea = scores.first(where: { $0.area.localizedCaseInsensitiveContains(priorityArea.components(separatedBy: " ").first ?? "") }) ?? scores.first
-        let areaLabel = topArea?.area ?? priorityArea
-        let tripod = tripodEvaluation(for: chart, area: areaLabel, on: date)
-        
-        let transits = todayTransits(for: chart, on: date)
-        let moonT = transits.first(where: { $0.graha == .moon })
-        let jupT = transits.first(where: { $0.graha == .jupiter })
-        let venT = transits.first(where: { $0.graha == .venus })
-        let mercT = transits.first(where: { $0.graha == .mercury })
-        let natalMoonLon = chart.planets.first(where: { $0.graha == .moon })?.siderealLongitude ?? 0
-        let transitMoonLon = moonT?.siderealLongitude ?? natalMoonLon
-        
-        let precision = dailyPrecisionTransit(
-            for: chart,
-            transitMoonRashi: moonT?.rashi ?? chart.moonRashi,
-            transitMoonNakshatraIndex0To26: nakshatraIndex(for: transitMoonLon),
-            natalMoonNakshatraIndex0To26: nakshatraIndex(for: natalMoonLon),
-            transitGraha: .jupiter,
-            transitGrahaRashi: jupT?.rashi
-        )
-        let stations = transitStationAlerts(for: chart, on: date)
-        let dashaText = activeDashaSummary(for: chart, on: date)
-        
-        let pct = topArea?.confidencePercent ?? 60
-        let posture = topArea?.posture ?? "Steady"
-        
-        var doMore: [String] = [
-            "Lead with \(areaLabel) (\(pct)% confidence — \(posture)): anchor decisions in clear criteria and measurable next steps."
-        ]
-        var paceItems: [String] = []
-        
-        if areaKey.contains("wealth") {
-            doMore.append("Review budgets, asset allocations, and recurring commitments while Jupiter sits in House \(jupT?.house ?? 4) (SAV avg \(tripod.savAverage)) and Venus moves through \(venT?.rashi.name ?? "Libra").")
-            doMore.append("Favor disciplined, high-value structure over quick wins.")
-            paceItems.append("Hold off on impulse buys, leveraged positions, or unverified terms while slow transits are shifting.")
-        } else if areaKey.contains("partner") || areaKey.contains("harmony") {
-            doMore.append("Prioritize calm, unhurried dialogue and clear expectations with close partners or family (Venus in \(venT?.rashi.name ?? "Libra")).")
-            doMore.append("Create space for listening before offering solutions.")
-            paceItems.append(precision.isChandrashtama
-                ? "Avoid sensitive emotional debates today—revisit delicate topics when lunar tension eases."
-                : "Don't read unspoken tension into quiet moments; ask directly and keep boundaries gentle.")
-        } else if areaKey.contains("travel") || areaKey.contains("reloc") {
-            doMore.append("Organize routes, bookings, and schedules early while Mercury travels through \(mercT?.rashi.name ?? "Scorpio") and Jupiter is in House \(jupT?.house ?? 4).")
-            doMore.append("Use transit/commute time for focused audio notes or light planning.")
-            paceItems.append("Build extra buffer time into departure/arrival windows and double-check confirmations.")
-        } else {
-            doMore.append("Focus on high-leverage execution, stakeholder alignment, and clean documentation while Jupiter is in House \(jupT?.house ?? 4).")
-            doMore.append("Protect deep-work blocks for key deliverables and decisions.")
-            paceItems.append("Avoid overcommitting scope or locking in rigid deadlines before verifying dependencies.")
-        }
-        
-        if tripod.hasVedhaObstruction {
-            paceItems.append("Transit Vedha detected on a key aspect—verify assumptions and keep backup plans ready.")
-        }
-        if !stations.isEmpty {
-            let names = stations.map { $0.graha.rawValue }.joined(separator: ", ")
-            paceItems.append("Keep extra flexibility around station/retrograde shifts (\(names)).")
-        }
-        
-        let headline = "\(areaLabel): \(posture) (\(pct)%)"
-        let dashaTransitNote = "\(dashaText) • \(tripod.drivers.joined(separator: " • ")) • Timing signals reflect probabilistic alignment rather than fixed outcomes."
-        
-        return ActionDecisionBrief(
-            headline: headline,
-            doMoreOf: doMore,
-            paceYourselfOn: paceItems,
-            dashaTransitNote: dashaTransitNote
-        )
-    }
 }
 
 // MARK: - Historical Backtesting Harness
-
-struct BacktestMilestone: Identifiable {
-    let id = UUID()
-    let date: Date
-    let label: String
-    let focusArea: String
-}
-
-struct BacktestSnapshotResult: Identifiable {
-    let id = UUID()
-    let milestone: BacktestMilestone
-    let activeDasha: String
-    let scorePercent: Int
-    let signalAlignment: String
-    let drivers: [String]
-}
 
 extension VedicAstrologyEngine {
     

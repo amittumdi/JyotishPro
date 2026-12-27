@@ -345,12 +345,5 @@ struct ComputedChart {
     }
 }
 
-struct BNNTrinePrediction: Identifiable {
-    let id = UUID()
-    let direction: String
-    let degreeChain: String
-    let prediction: String
-}
-
 // MARK: - Sidereal Vedic Astronomical Engine
 
