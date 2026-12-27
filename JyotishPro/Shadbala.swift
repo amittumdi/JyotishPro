@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Partial Shadbala in virupas (60 = 1 rupa). Not included: Saptavargaja, Cheshta, Drik,
-/// and the time-based parts of Kala bala other than Paksha.
+/// Partial Shadbala in virupas (60 = 1 rupa). Not included: Cheshta, Drik, Ayana,
+/// Hora, month, year and war strength.
 struct BalaRow: Identifiable {
     let graha: Graha
     let uccha, positional, dig, paksha, natural, time: Double
@@ -10,6 +10,44 @@ struct BalaRow: Identifiable {
 }
 
 enum Shadbala {
+    /// Strength from the planet's sign in seven divisional charts (D1, D2, D3, D7, D9, D12, D30).
+    private static func saptavargaja(_ p: PlanetPosition, _ chart: ComputedChart) -> Double {
+        // Signs are numbered 0 (Aries) to 11 (Pisces)
+        let owners: [Graha] = [.mars, .venus, .mercury, .moon, .sun, .mercury, .venus, .mars, .jupiter, .saturn, .saturn, .jupiter]
+        let moolatrikona: [Graha: (Int, Double, Double)] = [.sun: (4, 0, 20), .moon: (1, 3, 30), .mars: (0, 0, 12),
+            .mercury: (5, 15, 20), .jupiter: (8, 0, 10), .venus: (6, 0, 15), .saturn: (10, 0, 20)]
+        let friends: [Graha: [Graha]] = [.sun: [.moon, .mars, .jupiter], .moon: [.sun, .mercury], .mars: [.sun, .moon, .jupiter],
+            .mercury: [.sun, .venus], .jupiter: [.sun, .moon, .mars], .venus: [.mercury, .saturn], .saturn: [.mercury, .venus]]
+        let enemies: [Graha: [Graha]] = [.sun: [.venus, .saturn], .moon: [], .mars: [.mercury], .mercury: [.moon],
+            .jupiter: [.mercury, .venus], .venus: [.sun, .moon], .saturn: [.sun, .moon, .mars]]
+
+        let lon = p.siderealLongitude
+        let sign = Int(lon / 30) % 12
+        let degree = lon.truncatingRemainder(dividingBy: 30)
+        let odd = sign % 2 == 0
+        let limits: [(Double, Int)] = odd ? [(5, 0), (10, 10), (18, 8), (25, 2), (30, 6)] : [(5, 1), (12, 5), (20, 11), (25, 9), (30, 7)]
+        let vargas = [sign,
+                      odd == (degree < 15) ? 4 : 3,
+                      (sign + 4 * Int(degree / 10)) % 12,
+                      (sign + (odd ? 0 : 6) + Int(degree / (30.0 / 7))) % 12,
+                      Int(lon / (10.0 / 3)) % 12,
+                      (sign + Int(degree / 2.5)) % 12,
+                      limits.first { degree < $0.0 }?.1 ?? 0]
+
+        var total = 0.0
+        for (i, v) in vargas.enumerated() {
+            if i == 0, let m = moolatrikona[p.graha], v == m.0, degree >= m.1, degree < m.2 { total += 45; continue }
+            let owner = owners[v]
+            if owner == p.graha { total += 30; continue }
+            let natural = friends[p.graha]?.contains(owner) == true ? 1 : (enemies[p.graha]?.contains(owner) == true ? -1 : 0)
+            // Temporary friendship: the owner sits 2, 3, 4, 10, 11 or 12 signs from the planet in the birth chart
+            let ownerSign = chart.planets.first { $0.graha == owner }.map { Int($0.siderealLongitude / 30) } ?? sign
+            let temporary = [1, 2, 3, 9, 10, 11].contains((ownerSign - sign + 12) % 12) ? 1 : -1
+            total += [1.875, 3.75, 7.5, 15, 22.5][natural + temporary + 2]
+        }
+        return total
+    }
+
     static func rows(for chart: ComputedChart) -> [BalaRow] {
         let bridge = SwissEphemerisBridge.shared
         let houses = try? bridge.siderealHouses(jdUT: bridge.julianDayUT(date: chart.profile.birthDate),
@@ -64,7 +102,7 @@ enum Shadbala {
         return table.compactMap { g, exalt, natural in
             guard let p = chart.planets.first(where: { $0.graha == g }) else { return nil }
             let female = g == .moon || g == .venus
-            var positional = 0.0
+            var positional = saptavargaja(p, chart)
             for sign in [p.rashi, VedicAstrologyEngine.navamshaRashi(for: p.siderealLongitude)] {
                 if (sign.rawValue % 2 == 0) == female { positional += 15 }
             }
