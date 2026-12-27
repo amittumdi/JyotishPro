@@ -4,9 +4,9 @@ import SwiftUI
 /// and the time-based parts of Kala bala other than Paksha.
 struct BalaRow: Identifiable {
     let graha: Graha
-    let uccha, positional, dig, paksha, natural: Double
+    let uccha, positional, dig, paksha, natural, time: Double
     var id: String { graha.rawValue }
-    var total: Double { uccha + positional + dig + paksha + natural }
+    var total: Double { uccha + positional + dig + paksha + natural + time }
 }
 
 enum Shadbala {
@@ -29,6 +29,32 @@ enum Shadbala {
         let mercurySign = chart.planets.first { $0.graha == .mercury }?.rashi
         let mercuryAfflicted = chart.planets.contains {
             $0.rashi == mercurySign && [.sun, .mars, .saturn, .rahu, .ketu].contains($0.graha)
+        }
+
+        // Time strength: day or night (Nathonnata), third of the day (Tribhaga) and weekday (Vara)
+        let birth = chart.profile.birthDate
+        func sun(_ date: Date) -> (sunrise: Date, sunset: Date) {
+            VedicAstrologyEngine.approximateSunriseSunset(for: date, latitude: chart.profile.latitude,
+                longitude: chart.profile.longitude, timeZoneIdentifier: chart.profile.timeZoneIdentifier)
+        }
+        let today = sun(birth)
+        let beforeDawn = birth < today.sunrise
+        let noon = today.sunrise.addingTimeInterval(today.sunset.timeIntervalSince(today.sunrise) / 2)
+        let dayStrength = 60 * max(0, 1 - abs(birth.timeIntervalSince(noon)) / 43200)
+        let isDay = birth >= today.sunrise && birth < today.sunset
+        let start = isDay ? today.sunrise : (beforeDawn ? sun(birth.addingTimeInterval(-86400)).sunset : today.sunset)
+        let end = isDay ? today.sunset : (beforeDawn ? today.sunrise : sun(birth.addingTimeInterval(86400)).sunrise)
+        let part = max(0, min(2, Int(birth.timeIntervalSince(start) / (end.timeIntervalSince(start) / 3))))
+        let partLord: Graha = (isDay ? [.mercury, .sun, .saturn] : [.moon, .venus, .mars])[part]
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: chart.profile.timeZoneIdentifier) ?? .current
+        let weekday = calendar.component(.weekday, from: beforeDawn ? birth.addingTimeInterval(-86400) : birth)
+        let weekdayLord: Graha = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn][weekday - 1]
+        func timeStrength(_ g: Graha) -> Double {
+            var value = [.sun, .jupiter, .venus].contains(g) ? dayStrength : (g == .mercury ? 60 : 60 - dayStrength)
+            if g == .jupiter || g == partLord { value += 60 }
+            if g == weekdayLord { value += 45 }
+            return value
         }
 
         // exaltation point, natural strength
@@ -60,7 +86,7 @@ enum Shadbala {
             let paksha = malefic ? 60 - phase : phase
 
             return BalaRow(graha: g, uccha: arc(p.siderealLongitude, exalt + 180) / 3, positional: positional,
-                           dig: arc(p.siderealLongitude, strongest + 180) / 3, paksha: paksha, natural: natural)
+                           dig: arc(p.siderealLongitude, strongest + 180) / 3, paksha: paksha, natural: natural, time: timeStrength(g))
         }
     }
 }

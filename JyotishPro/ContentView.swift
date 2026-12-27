@@ -54,9 +54,6 @@ struct ContentView: View {
     @State private var editingProfile: BirthProfile?
     @State private var exportPDFItem: PDFExportItem?
     @State private var plannerToastMessage: String?
-    @State private var showingGuide = false
-    @State private var showingExtra = false
-    @AppStorage("expertMode") private var expertMode = false
     @AppStorage("trueNode") private var trueNode = false
     
     // Methodology Switchboard Toggles
@@ -97,25 +94,7 @@ struct ContentView: View {
         return ZStack(alignment: .bottom) {
             TabView {
                 VStack(spacing: 0) {
-            HStack {
-                Menu {
-                    Toggle("Expert mode", isOn: $expertMode)
-                    Toggle("True node (Rahu/Ketu)", isOn: $trueNode)
-                    Button("Planet guide") { showingGuide = true }
-                } label: {
-                    Image(systemName: "slider.horizontal.3").padding(12).background(.ultraThinMaterial, in: Circle())
-                }
-                Spacer()
-                Button { showingExtra = true } label: {
-                    Label(expertMode ? "Worksheet" : "Sky map", systemImage: expertMode ? "tablecells" : "globe")
-                        .font(.subheadline.bold())
-                        .padding(12)
-                        .background(LinearGradient.cosmic, in: Capsule())
-                        .foregroundColor(.white)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            ChartToolbar(chart: chart, trueNode: $trueNode)
                 ChartHomeView(chart: chart)
                 }
                 .background(Color(red: 0.055, green: 0.063, blue: 0.19).ignoresSafeArea())
@@ -162,10 +141,6 @@ struct ContentView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .sheet(isPresented: $showingExtra) {
-            if expertMode { WorksheetView(chart: activeChart) } else { CosmicMapView(chart: activeChart) }
-        }
-        .sheet(isPresented: $showingGuide) { LearnGuideView(chart: activeChart) }
         .sheet(isPresented: $showingNewProfileSheet) {
             BirthChartEditorSheet(existingProfile: nil) { savedProfile in
                 store.add(savedProfile)

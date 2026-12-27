@@ -52,8 +52,8 @@ struct WorksheetView: View {
                     Text(String(format: "%.1f", r.total)).font(.headline)
                 }
                 ProgressView(value: r.total, total: top)
-                Text(String(format: "Uccha %.1f · Positional %.1f · Dig %.1f · Paksha %.1f · Natural %.1f",
-                            r.uccha, r.positional, r.dig, r.paksha, r.natural)).font(.caption).opacity(0.7)
+                Text(String(format: "Uccha %.1f · Positional %.1f · Dig %.1f · Paksha %.1f · Natural %.1f · Time %.1f",
+                            r.uccha, r.positional, r.dig, r.paksha, r.natural, r.time)).font(.caption).opacity(0.7)
             }.nightCard()
         }
     }
