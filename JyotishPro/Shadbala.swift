@@ -64,27 +64,3 @@ enum Shadbala {
         }
     }
 }
-
-struct ShadbalaSection: View {
-    let chart: ComputedChart
-
-    var body: some View {
-        Section("Shadbala, partial (virupas)") {
-            ScrollView(.horizontal) {
-                Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 8) {
-                    GridRow { ForEach(["Graha", "Uccha", "Other positional", "Dig", "Paksha", "Natural", "Subtotal"], id: \.self) { Text($0).bold() } }
-                    ForEach(Shadbala.rows(for: chart)) { r in
-                        GridRow {
-                            Text(r.graha.rawValue)
-                            ForEach(Array([r.uccha, r.positional, r.dig, r.paksha, r.natural, r.total].enumerated()), id: \.offset) {
-                                Text(String(format: "%.1f", $0.element))
-                            }
-                        }
-                    }
-                }.font(.caption)
-            }
-            Text("Do not compare this subtotal with the classical required rupas. Several components are missing.")
-                .font(.caption)
-        }
-    }
-}

@@ -19,24 +19,34 @@ struct LearnGuideView: View {
                           "creativity and children", "work, debts and health", "partnership", "change and hidden matters",
                           "luck and teachers", "career and reputation", "gains and friends", "rest, loss and foreign lands"]
 
+    @State private var tab = 0
+
     var body: some View {
         NavigationStack {
-            List {
-                Section("Start here") {
-                    row("Lagna: \(chart.lagna.name)", "The sign rising at birth. It becomes your 1st house.")
-                    row("Moon sign: \(chart.moonRashi.name)", "Your mind and feelings. Transits are often read from here.")
-                    row("Nakshatra: \(chart.birthStar)", "The Moon's lunar mansion. It sets where your dasha periods begin.")
-                }
-                Section("Special combinations (yogas)") {
-                    ForEach(Yogas.find(in: chart)) { y in row(y.name, y.meaning) }
-                }
-                Section("Your planets") {
-                    ForEach(chart.planets) { p in
-                        row("\(p.graha.rawValue) in house \(p.house)",
-                            "\(p.rashi.name), \(p.dignityLabel). Acts on \(houses[max(0, min(11, p.house - 1))]).")
+            ScrollView {
+                VStack(spacing: 12) {
+                    Picker("Topic", selection: $tab) {
+                        Text("Start here").tag(0)
+                        Text("Planets").tag(1)
+                        Text("Yogas").tag(2)
+                    }.pickerStyle(.segmented)
+                    if tab == 0 {
+                        row("Lagna: \(chart.lagna.name)", "The sign rising at birth. It becomes your 1st house.")
+                        row("Moon sign: \(chart.moonRashi.name)", "Your mind and feelings. Transits are often read from here.")
+                        row("Nakshatra: \(chart.birthStar)", "The Moon's lunar mansion. It sets where your dasha periods begin.")
+                    } else if tab == 1 {
+                        ForEach(chart.planets) { p in
+                            row("\(p.graha.rawValue) in house \(p.house)",
+                                "\(p.rashi.name), \(p.dignityLabel). Acts on \(houses[max(0, min(11, p.house - 1))]).")
+                        }
+                    } else {
+                        let yogas = Yogas.find(in: chart)
+                        if yogas.isEmpty { row("None found", "None of the combinations this app checks are present.") }
+                        ForEach(yogas) { y in row(y.name, y.meaning) }
                     }
-                }
+                }.padding()
             }
+            .nightScreen()
             .navigationTitle("Read your chart")
             .toolbar { Button("Done") { dismiss() } }
         }
@@ -44,8 +54,8 @@ struct LearnGuideView: View {
 
     private func row(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.headline)
-            Text(detail).font(.subheadline).foregroundColor(.secondary)
-        }
+            Text(title).font(.headline).foregroundColor(marigold)
+            Text(detail).font(.subheadline)
+        }.nightCard()
     }
 }

@@ -141,15 +141,22 @@ struct BirthChartEditorSheet: View {
         
         NavigationStack {
             Form {
-                if !isEditing {
-                    Section("Quick Setup") {
-                        Text("Enter name, birth date/time, and birth city—your rising sign, moon sign, and live chart preview update automatically.")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                Section("Birth Details (Signs Auto-Calculated)") {
+                Section {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text("Rising").font(.caption).opacity(0.7)
+                            Text(livePreview.lagna.name).font(.system(.title2, design: .serif).bold())
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing) {
+                            Text("Moon").font(.caption).opacity(0.7)
+                            Text(livePreview.moonRashi.name).font(.system(.title2, design: .serif).bold())
+                            Text(livePreview.birthStar).font(.caption)
+                        }
+                    }.foregroundColor(marigold)
+                }.listRowBackground(panel)
+
+                Section("Who and when") {
                     TextField("Full Name", text: $name)
                         .focused($focusedField, equals: .name)
                         .textContentType(.name)
@@ -164,9 +171,9 @@ struct BirthChartEditorSheet: View {
                     Text("Time zone: \(pickerTZ.identifier)")
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                }
+                }.listRowBackground(panel)
                 
-                Section("Birth Location (Type to Auto-Fill)") {
+                Section("Where") {
                     TextField("Search birth city...", text: $locationSearch.query)
                         .focused($focusedField, equals: .city)
                         .autocorrectionDisabled()
@@ -212,29 +219,14 @@ struct BirthChartEditorSheet: View {
                     Text(String(format: "Lat: %.4f°, Lon: %.4f° (%@)", latitude, longitude, timeZoneID))
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                }
-                
-                Section("Live Sidereal Calculation Preview") {
-                    HStack {
-                        Text("Ascendant (Lagna)")
-                        Spacer()
-                        Text("\(AstroSymbolHelper.zodiacGlyph(for: livePreview.lagna)) \(livePreview.lagna.name) (\(livePreview.lagnaFormattedDegree))")
-                            .bold()
-                            .foregroundColor(.amberGold)
-                    }
-                    HStack {
-                        Text("Moon Sign (Rashi)")
-                        Spacer()
-                        Text("\(AstroSymbolHelper.zodiacGlyph(for: livePreview.moonRashi)) \(livePreview.moonRashi.name) (\(livePreview.birthStar))")
-                            .bold()
-                            .foregroundColor(.amberGold)
-                    }
-                }
+                }.listRowBackground(panel)
             }
+            .scrollContentBackground(.hidden)
+            .nightScreen()
             .task(id: "\(birthDate.timeIntervalSince1970) \(latitude) \(longitude) \(timeZoneID)") {
                 preview = VedicAstrologyEngine.calculateChart(for: draftProfile)
             }
-            .navigationTitle(isEditing ? "Edit Kundali" : "Generate Kundali")
+            .navigationTitle(isEditing ? "Edit chart" : "New chart")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
