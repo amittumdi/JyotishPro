@@ -15,6 +15,7 @@
       "kind": "group",
       "path": "JyotishPro",
       "children": [
+        { "path": "DayJournal.swift", "target-membership": [ "JyotishPro/compile-sources" ] },
         { "path": "Assets.xcassets", "target-membership": [ "JyotishPro/resources" ] },
         { "path": "BACKLOG.md", "target-membership": [ "JyotishPro/resources" ] },
         { "path": "BirthReferenceBanner.swift", "target-membership": [ "JyotishPro/compile-sources" ] },

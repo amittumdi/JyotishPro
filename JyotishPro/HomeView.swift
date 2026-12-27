@@ -4,6 +4,9 @@ import SwiftUI
 struct HomeView: View {
     let chart: ComputedChart
     @State private var coming: [SignChange] = []
+    @AppStorage("dayJournal") private var stored = Data()
+    @AppStorage("blindRating") private var blind = false
+    @AppStorage("rateReminder") private var reminder = false
 
     private func color(_ level: Level) -> Color {
         level == .good ? .green : (level == .mixed ? .yellow : sindoor)
@@ -18,18 +21,46 @@ struct HomeView: View {
         return [maha, antar, third]
     }
 
+    private func rate(_ level: Level, forecast: Level) {
+        var all = DayJournal.decode(stored)
+        let key = DayJournal.key(chart.profile.id, Date())
+        all[key] = DayEntry(rating: level.rawValue, forecast: forecast.rawValue, note: all[key]?.note ?? "")
+        stored = (try? JSONEncoder().encode(all)) ?? stored
+    }
+
     var body: some View {
         let today = Date()
         let engine = ForecastEngine(chart: chart)
         let forecast = engine.day(today)
         let ranked = forecast.areas.sorted { $0.score > $1.score }
         let periods = running(today)
+        let mine = DayJournal.decode(stored)[DayJournal.key(chart.profile.id, today)]
+        // In honest mode the forecast stays hidden until today is rated
+        let hidden = blind && mine == nil
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(today.formatted(.dateTime.weekday(.wide).day().month(.wide))).font(.subheadline).opacity(0.7)
                 Text("Namaste, \(chart.profile.name)").font(.system(.largeTitle, design: .serif).bold())
 
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("How is your day?").font(.headline).foregroundColor(marigold)
+                    HStack {
+                        ForEach([Level.good, .mixed, .careful], id: \.rawValue) { level in
+                            Button(level == .careful ? "Hard" : level.word) { rate(level, forecast: forecast.overall) }
+                                .buttonStyle(.bordered)
+                                .tint(mine?.rating == level.rawValue ? color(level) : .gray)
+                        }
+                    }
+                    Toggle("Hide the forecast until I rate", isOn: $blind)
+                    Toggle("Remind me at 21:00", isOn: $reminder)
+                }
+                .font(.subheadline)
+                .nightCard()
+
+                if hidden {
+                    Text("Rate your day to see the forecast.").nightCard()
+                } else {
                 HStack(spacing: 14) {
                     Circle().fill(color(forecast.overall)).frame(width: 56, height: 56)
                         .shadow(color: color(forecast.overall).opacity(0.7), radius: 14)
@@ -53,6 +84,7 @@ struct HomeView: View {
                         Text("One thing for today").font(.headline).foregroundColor(marigold)
                         Text(weakest.area.remedy).font(.subheadline)
                     }.nightCard()
+                }
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -85,6 +117,7 @@ struct HomeView: View {
             .padding()
         }
         .nightScreen()
+        .onChange(of: reminder) { DayJournal.setReminder(reminder) }
         .task(id: chart.profile.id) { coming = SignChange.upcoming(for: chart) }
     }
 }

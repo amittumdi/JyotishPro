@@ -9,14 +9,10 @@ struct DayCalendar: View {
     @AppStorage("blindRating") private var blind = false
     @State private var picked: Date?
 
-    private struct Entry: Codable { var rating: Int; var forecast: Int; var note: String }
-    private var journal: [String: Entry] { (try? JSONDecoder().decode([String: Entry].self, from: stored)) ?? [:] }
+    private var journal: [String: DayEntry] { DayJournal.decode(stored) }
     private let calendar = Calendar(identifier: .gregorian)
 
-    private func key(_ date: Date) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%@|%04d-%02d-%02d", chart.profile.id.uuidString, c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
+    private func key(_ date: Date) -> String { DayJournal.key(chart.profile.id, date) }
 
     private func color(_ raw: Int) -> Color { raw == 2 ? .green : (raw == 1 ? .yellow : sindoor) }
 
@@ -63,7 +59,7 @@ struct DayCalendar: View {
             HStack {
                 ForEach([Level.good, .mixed, .careful], id: \.rawValue) { level in
                     Button(level == .careful ? "Hard" : level.word) {
-                        save(day, Entry(rating: level.rawValue, forecast: engine.day(day).overall.rawValue, note: entry?.note ?? ""))
+                        save(day, DayEntry(rating: level.rawValue, forecast: engine.day(day).overall.rawValue, note: entry?.note ?? ""))
                     }
                     .buttonStyle(.bordered)
                     .tint(entry?.rating == level.rawValue ? color(level.rawValue) : .gray)
@@ -72,14 +68,14 @@ struct DayCalendar: View {
             if let entry {
                 TextField("What happened?", text: Binding(
                     get: { journal[key(day)]?.note ?? "" },
-                    set: { save(day, Entry(rating: entry.rating, forecast: entry.forecast, note: $0)) }))
+                    set: { save(day, DayEntry(rating: entry.rating, forecast: entry.forecast, note: $0)) }))
                 .textFieldStyle(.roundedBorder)
             }
         }
         Button("Open this day's reading") { onOpen(day) }.tint(marigold)
     }
 
-    @ViewBuilder private func summary(_ saved: [String: Entry]) -> some View {
+    @ViewBuilder private func summary(_ saved: [String: DayEntry]) -> some View {
         let mine = saved.filter { $0.key.hasPrefix(chart.profile.id.uuidString) }
         if !mine.isEmpty {
             let matched = mine.values.filter { $0.rating == $0.forecast }.count
@@ -89,7 +85,7 @@ struct DayCalendar: View {
     }
 
     /// Plain CSV without the profile identifier.
-    private func export(_ entries: [String: Entry]) -> String {
+    private func export(_ entries: [String: DayEntry]) -> String {
         let words = ["Hard", "Mixed", "Good"]
         let rows = entries.sorted { $0.key < $1.key }.map {
             "\($0.key.suffix(10)),\(words[$0.value.rating]),\(words[$0.value.forecast]),\"\($0.value.note.replacingOccurrences(of: "\"", with: "'"))\""
@@ -97,7 +93,7 @@ struct DayCalendar: View {
         return (["date,mine,forecast,note"] + rows).joined(separator: "\n")
     }
 
-    private func save(_ day: Date, _ entry: Entry) {
+    private func save(_ day: Date, _ entry: DayEntry) {
         var all = journal
         all[key(day)] = entry
         stored = (try? JSONEncoder().encode(all)) ?? stored
