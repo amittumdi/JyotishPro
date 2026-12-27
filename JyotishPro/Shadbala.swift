@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Partial Shadbala in virupas (60 = 1 rupa). Not included: Cheshta, Drik, Ayana,
+/// Partial Shadbala in virupas (60 = 1 rupa). Not included: Cheshta, Drik,
 /// Hora, month, year and war strength.
 struct BalaRow: Identifiable {
     let graha: Graha
@@ -88,11 +88,19 @@ enum Shadbala {
         calendar.timeZone = TimeZone(identifier: chart.profile.timeZoneIdentifier) ?? .current
         let weekday = calendar.component(.weekday, from: beforeDawn ? birth.addingTimeInterval(-86400) : birth)
         let weekdayLord: Graha = [.sun, .moon, .mars, .mercury, .jupiter, .venus, .saturn][weekday - 1]
+        // Ayana bala: classical declination from the tropical longitude, with 24° as the maximum
+        func ayana(_ g: Graha) -> Double {
+            let tropical = (lon(g) + chart.ayanamsa) * .pi / 180
+            let declination = asin(sin(24 * .pi / 180) * sin(tropical)) * 180 / .pi
+            let signed = g == .mercury ? abs(declination) : ([.moon, .saturn].contains(g) ? -declination : declination)
+            let value = (24 + signed) / 48 * 60
+            return g == .sun ? value * 2 : value
+        }
         func timeStrength(_ g: Graha) -> Double {
             var value = [.sun, .jupiter, .venus].contains(g) ? dayStrength : (g == .mercury ? 60 : 60 - dayStrength)
             if g == .jupiter || g == partLord { value += 60 }
             if g == weekdayLord { value += 45 }
-            return value
+            return value + ayana(g)
         }
 
         // exaltation point, natural strength
