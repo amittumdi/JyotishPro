@@ -12,16 +12,1700 @@
   },
   "files": [
     {
-      "kind": "folder",
+      "kind": "group",
       "path": "JyotishPro",
-      "target-membership": [
-        "JyotishPro",
-      ],
-      "membership-exceptions": [
+      "children": [
         {
-          "target": "JyotishPro",
-          "exclusions": [
-            "tests/JyotishProTests.swift",
+          "kind": "group",
+          "path": "SwissEph",
+          "children": [
+            {
+              "kind": "group",
+              "path": "ephe",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "ep4",
+                  "children": [
+                    {
+                      "path": "sep4_196",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_197",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_198",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_199",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_200",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_201",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_202",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_203",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_204",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_205",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_206",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_207",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_208",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_209",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_210",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_211",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_212",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_213",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_214",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_215",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_216",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_217",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_218",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_219",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_220",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_221",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_222",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_223",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_224",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_225",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_226",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_227",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_228",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_229",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_230",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_231",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_232",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_233",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_234",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_235",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_236",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_237",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_238",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_239",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_240",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_241",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_242",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_243",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_244",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_245",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_246",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_247",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_248",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_249",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_250",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_251",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_252",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_253",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_254",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_255",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_256",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_257",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_258",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_259",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_260",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_261",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_262",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_263",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_264",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sep4_265",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "sat",
+                  "children": [
+                    {
+                      "path": "plmolist.txt",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9401.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9402.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9501.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9502.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9503.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9504.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9599.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9601.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9602.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9603.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9604.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9605.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9606.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9607.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9608.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9699.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9701.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9702.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9703.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9704.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9705.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9799.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9801.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9802.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9808.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9899.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9901.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9902.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9903.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9904.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9905.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    }, {
+                      "path": "sepm9999.se1",
+                      "target-membership": [
+                        "JyotishPro/resources",
+                        "JyotishProTests/resources",
+                      ],
+                    },
+                  ],
+                }, {
+                  "path": "astlistn.md",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "list.zip",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_00.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seas_84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasm84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seasnam.txt",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sefstars.txt",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_00.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_90.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_96.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_102.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_108.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_114.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_120.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_126.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_132.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_138.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_144.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_150.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_156.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_162.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semo_168.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom90.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom96.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom102.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom108.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom114.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom120.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom126.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "semom132.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seorbel.txt",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_00.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_90.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_96.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_102.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_108.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_114.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_120.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_126.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_132.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_138.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_144.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_150.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_156.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_162.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "sepl_168.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm06.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm12.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm18.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm24.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm30.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm36.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm42.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm48.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm54.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm60.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm66.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm72.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm78.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm84.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm90.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm96.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm102.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm108.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm114.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm120.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm126.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "seplm132.se1",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                }, {
+                  "path": "swe_deltat.txt",
+                  "target-membership": [
+                    "JyotishPro/resources",
+                    "JyotishProTests/resources",
+                  ],
+                },
+              ],
+            }, {
+              "path": "swecl.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swedate.h" },
+            {
+              "path": "swedate.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swedll.h" },
+            {
+              "path": "swehel.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swehouse.h" },
+            {
+              "path": "swehouse.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swejpl.h" },
+            {
+              "path": "swejpl.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            }, {
+              "path": "swemmoon.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            }, {
+              "path": "swemplan.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swemptab.h" },
+            { "path": "swenut2000a.h" },
+            { "path": "sweodef.h" },
+            { "path": "sweph.h" },
+            {
+              "path": "sweph.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+            { "path": "swephexp.h" },
+            { "path": "swephlib.h" },
+            {
+              "path": "swephlib.c",
+              "target-membership": [
+                "JyotishPro/compile-sources",
+                "JyotishProTests/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "path": "Assets.xcassets",
+          "target-membership": [
+            "JyotishPro/resources",
+            "JyotishProTests/resources",
+          ],
+        }, {
+          "path": "BACKLOG.md",
+          "target-membership": [
+            "JyotishPro/resources",
+            "JyotishProTests/resources",
+          ],
+        }, {
+          "path": "BirthReferenceBanner.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ChartHomeView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ChartToolbar.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "Components.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ContentView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "CosmicMapView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "CurrentPlace.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ForecastEngine.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ForecastHomeView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        },
+        { "path": "JyotishPro-Bridging-Header.h" },
+        {
+          "path": "KundaliPDFExporter.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "KundliChartView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "LearnView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "MonthCheck.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "MyApp.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "ProfilesHomeView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "Shadbala.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "SolarReturn.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "SwissEphemerisBridge.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "Theme.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "TimelineHomeView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "VedicEngine.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "VedicModels.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "WorksheetView.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
+          ],
+        }, {
+          "path": "Yogas.swift",
+          "target-membership": [
+            "JyotishPro/compile-sources",
+            "JyotishProTests/compile-sources",
           ],
         },
       ],
