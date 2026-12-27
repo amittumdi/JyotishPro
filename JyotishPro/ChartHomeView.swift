@@ -11,6 +11,9 @@ struct ChartHomeView: View {
     @State private var dragStart: Int?
     @State private var selected: Graha = .saturn
     @State private var fromMoon = false
+    @AppStorage("wheelStyle") private var wheelStyle = true
+    @State private var coming: [SignChange] = []
+    @State private var jump: Int?
 
     private var date: Date {
         let unit: Calendar.Component = step == .day ? .day : step == .month ? .month : .year
@@ -45,8 +48,17 @@ struct ChartHomeView: View {
                     Text("Moon").tag(true)
                 }.pickerStyle(.segmented)
 
-                Canvas { ctx, size in wheel(ctx, size.width, transits, moving, aspected) }
-                    .aspectRatio(1, contentMode: .fit)
+                Picker("Chart style", selection: $wheelStyle) {
+                    Text("Wheel").tag(true)
+                    Text("Diamond").tag(false)
+                }.pickerStyle(.segmented)
+                if wheelStyle {
+                    TransitWheel(chart: chart, base: base, transits: transits, selected: selected, aspected: aspected, offset: $offset)
+                    Text("Turn the wheel to move through time.").font(.caption).opacity(0.6)
+                } else {
+                    Canvas { ctx, size in wheel(ctx, size.width, transits, moving, aspected) }
+                        .aspectRatio(1, contentMode: .fit)
+                }
                 HStack {
                     Label("Birth", systemImage: "circle.fill").foregroundColor(ivory)
                     Label("Transit", systemImage: "circle.fill").foregroundColor(marigold)
@@ -75,6 +87,36 @@ struct ChartHomeView: View {
                 }
                 .nightCard()
 
+                let contacts: [String] = transits.flatMap { t in
+                    chart.planets.compactMap { n -> String? in
+                        let gap = abs((t.siderealLongitude - n.siderealLongitude + 540).truncatingRemainder(dividingBy: 360) - 180)
+                        return gap <= 3 ? "Moving \(t.graha.rawValue) is on your birth \(n.graha.rawValue) (\(String(format: "%.1f", gap))°)" : nil
+                    }
+                }
+                if !contacts.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Exact contacts on this date").font(.headline).foregroundColor(marigold)
+                        ForEach(contacts, id: \.self) { Text($0).font(.subheadline) }
+                    }.nightCard()
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Coming up").font(.headline).foregroundColor(marigold)
+                    ForEach(coming.sorted { $0.daysAhead < $1.daysAhead }) { c in
+                        let when = Date().addingTimeInterval(Double(c.daysAhead) * 86400)
+                        Button {
+                            selected = c.graha
+                            if step == .day { offset = c.daysAhead } else { jump = c.daysAhead; step = .day }
+                        } label: {
+                            HStack {
+                                Text("\(c.graha.rawValue) enters \(c.rashi.name), house \(house(c.rashi))")
+                                Spacer()
+                                Text(when.formatted(date: .abbreviated, time: .omitted)).opacity(0.7)
+                            }.font(.subheadline).foregroundColor(ivory)
+                        }
+                    }
+                }.nightCard()
+
                 if let p = moving {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(selected.rawValue) is moving through your house \(house(p.rashi)), \(p.rashi.name)\(p.isRetrograde ? " (retrograde)" : "")").font(.headline)
@@ -96,6 +138,7 @@ struct ChartHomeView: View {
         }
         .foregroundColor(ivory)
         .background(ink.ignoresSafeArea())
+        .task(id: chart.profile.id) { coming = SignChange.upcoming(for: chart) }
         .environment(\.colorScheme, .dark)
     }
 
@@ -128,7 +171,7 @@ struct ChartHomeView: View {
                 Button("Today") { offset = 0 }.tint(marigold)
             }
         }
-        .onChange(of: step) { offset = 0 }
+        .onChange(of: step) { offset = jump ?? 0; jump = nil }
     }
 
     private func wheel(_ ctx: GraphicsContext, _ w: CGFloat, _ transits: [PlanetPosition], _ moving: PlanetPosition?, _ aspected: [Int]) {
