@@ -39,10 +39,20 @@ struct ForecastEngine {
         self.chart = chart
         self.useNadi = useNadi
         yogas = Yogas.find(in: chart)
-        let report = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart)
-        bindus = report.sarvashtakavargaBindus
-        bhinna = report.bhinnaBindus
-        combust = Set(report.grahaProfiles.filter { $0.isCombust }.map { $0.graha.rawValue })
+        let id = Self.key(chart)
+        let saved: ([Int], Set<String>, [Graha: [Int]])
+        if let cached = Self.reports[id] {
+            saved = cached
+        } else {
+            let report = VedicAstrologyEngine.ashtakavargaPrecisionReport(for: chart)
+            saved = (report.sarvashtakavargaBindus,
+                     Set(report.grahaProfiles.filter { $0.isCombust }.map { $0.graha.rawValue }),
+                     report.bhinnaBindus)
+            Self.reports[id] = saved
+        }
+        bindus = saved.0
+        combust = saved.1
+        bhinna = saved.2
     }
 
     private func house(_ r: Rashi, from base: Rashi) -> Int { (r.rawValue - base.rawValue + 12) % 12 + 1 }
@@ -145,7 +155,24 @@ struct ForecastEngine {
         return score
     }
 
+    // Remember results so a screen redraw does not repeat the same calculations
+    private static var samples: [String: [Double]] = [:]
+    private static var reports: [String: ([Int], Set<String>, [Graha: [Int]])] = [:]
+
+    private static func key(_ chart: ComputedChart) -> String {
+        "\(chart.profile.birthDate.timeIntervalSince1970) \(chart.profile.latitude) \(chart.profile.longitude) \(chart.ayanamsa) \(chart.profile.houseSystemMode) \(UserDefaults.standard.bool(forKey: "trueNode"))"
+    }
+
     private func sample(_ date: Date, daily: Bool) -> [Double] {
+        let id = "\(Self.key(chart)) \(useNadi) \(daily) \(date.timeIntervalSince1970)"
+        if let saved = Self.samples[id] { return saved }
+        if Self.samples.count > 5000 { Self.samples.removeAll() }
+        let result = calculate(date, daily: daily)
+        Self.samples[id] = result
+        return result
+    }
+
+    private func calculate(_ date: Date, daily: Bool) -> [Double] {
         let sky = VedicAstrologyEngine.todayTransits(for: chart, on: date)
         let lords = dashaLords(date)
         let common = climate(sky, daily: daily)

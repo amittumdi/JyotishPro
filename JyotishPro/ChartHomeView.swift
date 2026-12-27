@@ -67,6 +67,14 @@ struct ChartHomeView: View {
                     }
                 }
 
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Yogas in your birth chart").font(.headline).foregroundColor(marigold)
+                    let yogas = Yogas.find(in: chart)
+                    if yogas.isEmpty { Text("None of the combinations this app checks.").font(.subheadline) }
+                    ForEach(yogas) { y in Text("\(y.name): \(y.meaning)").font(.subheadline) }
+                }
+                .nightCard()
+
                 if let p = moving {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(selected.rawValue) is moving through your house \(house(p.rashi)), \(p.rashi.name)\(p.isRetrograde ? " (retrograde)" : "")").font(.headline)

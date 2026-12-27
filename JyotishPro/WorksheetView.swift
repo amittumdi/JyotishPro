@@ -13,8 +13,9 @@ struct WorksheetView: View {
                         Text("Planets").tag(0)
                         Text("Strength").tag(1)
                         Text("Dashas").tag(2)
+                        Text("Yogas").tag(3)
                     }.pickerStyle(.segmented)
-                    if tab == 0 { planets } else if tab == 1 { strength } else { dashas }
+                    if tab == 0 { planets } else if tab == 1 { strength } else if tab == 2 { dashas } else { yogaList }
                 }.padding()
             }
             .nightScreen()
@@ -53,6 +54,16 @@ struct WorksheetView: View {
                 ProgressView(value: r.total, total: top)
                 Text(String(format: "Uccha %.1f · Positional %.1f · Dig %.1f · Paksha %.1f · Natural %.1f",
                             r.uccha, r.positional, r.dig, r.paksha, r.natural)).font(.caption).opacity(0.7)
+            }.nightCard()
+        }
+    }
+
+    private var yogaList: some View {
+        ForEach(Yogas.find(in: chart)) { y in
+            VStack(alignment: .leading, spacing: 4) {
+                Text(y.name).font(.headline).foregroundColor(marigold)
+                Text(y.grahas.map(\.rawValue).joined(separator: ", ")).font(.caption)
+                Text(y.meaning).font(.subheadline)
             }.nightCard()
         }
     }
