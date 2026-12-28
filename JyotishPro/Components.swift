@@ -106,7 +106,7 @@ struct BirthChartEditorSheet: View {
     @State private var longitude: Double
     @State private var timeZoneID: String
     
-    private let ayanamsa: AyanamsaSystem
+    @State private var ayanamsa: AyanamsaSystem
     private let houseMode: HouseSystemMode
     let onSave: (BirthProfile) -> Void
     
@@ -119,7 +119,7 @@ struct BirthChartEditorSheet: View {
         self._latitude = State(initialValue: existingProfile?.latitude ?? 52.5200)
         self._longitude = State(initialValue: existingProfile?.longitude ?? 13.4050)
         self._timeZoneID = State(initialValue: existingProfile?.timeZoneIdentifier ?? "Europe/Berlin")
-        self.ayanamsa = existingProfile?.ayanamsaSystem ?? .lahiri
+        _ayanamsa = State(initialValue: existingProfile?.ayanamsaSystem ?? .lahiri)
         self.houseMode = existingProfile?.houseSystemMode ?? .wholeSign
         self.onSave = onSave
     }
@@ -129,7 +129,7 @@ struct BirthChartEditorSheet: View {
         let draftProfile = BirthProfile(
             id: profileID,
             name: name.isEmpty ? "New Profile" : name,
-            birthDate: birthDate,
+            birthDate: Date(timeIntervalSinceReferenceDate: (birthDate.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60),
             city: selectedCity,
             latitude: latitude,
             longitude: longitude,
@@ -165,6 +165,11 @@ struct BirthChartEditorSheet: View {
                             focusedField = .city
                         }
                     
+                    Picker("Ayanamsa", selection: $ayanamsa) {
+                        Text("Lahiri (AstroSage default)").tag(AyanamsaSystem.lahiri)
+                        Text("True Chitrapaksha").tag(AyanamsaSystem.trueChitrapaksha)
+                        Text("Raman").tag(AyanamsaSystem.raman)
+                    }
                     DatePicker("Birth Date & Time", selection: $birthDate)
                         .environment(\.timeZone, pickerTZ)
                     
@@ -223,7 +228,7 @@ struct BirthChartEditorSheet: View {
             }
             .scrollContentBackground(.hidden)
             .nightScreen()
-            .task(id: "\(birthDate.timeIntervalSince1970) \(latitude) \(longitude) \(timeZoneID)") {
+            .task(id: "\(birthDate.timeIntervalSince1970) \(latitude) \(longitude) \(timeZoneID) \(ayanamsa)") {
                 preview = VedicAstrologyEngine.calculateChart(for: draftProfile)
             }
             .navigationTitle(isEditing ? "Edit chart" : "New chart")

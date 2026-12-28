@@ -25,7 +25,7 @@ struct WorksheetView: View {
     }
 
     @ViewBuilder private var planets: some View {
-        Text("Lagna \(chart.lagna.name) \(dms(chart.lagnaDegree)), ayanamsa \(dms(chart.ayanamsa))").font(.caption)
+        Text("Lagna \(chart.lagna.name) \(dms(chart.lagnaDegree)), \(chart.profile.ayanamsaSystem.rawValue) ayanamsa \(dms(chart.ayanamsa))").font(.caption)
         ForEach(chart.planets) { p in
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -78,7 +78,10 @@ struct WorksheetView: View {
         }
     }
 
-    private func dms(_ d: Double) -> String { String(format: "%d°%02d′", Int(d), Int((d - floor(d)) * 60)) }
+    private func dms(_ d: Double) -> String {
+        let s = Int(d * 3600)
+        return String(format: "%d°%02d′%02d″", s / 3600, s / 60 % 60, s % 60)
+    }
     private func range(_ s: DashaSlot) -> String {
         let f = Date.FormatStyle.dateTime.month(.abbreviated).year()
         return "\(s.startDate.formatted(f)) to \(s.endDate.formatted(f))"

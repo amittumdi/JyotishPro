@@ -175,9 +175,8 @@ struct PlanetPosition: Identifiable {
     var isCombust: Bool = false
     
     var formattedDegree: String {
-        let deg = Int(degreeInSign)
-        let min = Int((degreeInSign - Double(deg)) * 60.0)
-        return String(format: "%02d°%02d'", deg, min)
+        let seconds = Int(degreeInSign * 3600)
+        return String(format: "%02d°%02d'%02d\"", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
     
     var compactDegree: String {
@@ -339,9 +338,8 @@ struct ComputedChart {
     let mahadashas: [DashaSlot]
     
     var lagnaFormattedDegree: String {
-        let deg = Int(lagnaDegree)
-        let min = Int((lagnaDegree - Double(deg)) * 60.0)
-        return String(format: "%02d°%02d'", deg, min)
+        let seconds = Int(lagnaDegree * 3600)
+        return String(format: "%02d°%02d'%02d\"", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 }
 
