@@ -71,6 +71,11 @@ struct ForecastHomeView: View {
                 let needsCare = (avoid + care).prefix(2).map { "\($0.area.info.name): \($0.area.remedy)" }
                 if !needsCare.isEmpty { card("Simple remedies", marigold, needsCare + ["These are traditional practices for reflection, not guaranteed fixes."]) }
 
+                let lalKitab = LalKitab.practices(for: chart, on: date).prefix(2).map {
+                    "\($0.graha.rawValue) in house \($0.house): \($0.text)"
+                }
+                if !lalKitab.isEmpty { card("Lal Kitab practices", marigold, lalKitab + ["Traditional practices for reflection. They do not change the colours."]) }
+
                 Text("The year at a glance").font(.headline)
                 LazyVGrid(columns: Array(repeating: GridItem(), count: 6), spacing: 12) {
                     ForEach(months, id: \.date) { m in
