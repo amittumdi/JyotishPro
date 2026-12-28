@@ -42,7 +42,7 @@ struct LearnGuideView: View {
                     } else {
                         let yogas = Yogas.find(in: chart)
                         if yogas.isEmpty { row("None found", "None of the combinations this app checks are present.") }
-                        ForEach(yogas) { y in row(y.name, y.meaning) }
+                        ForEach(yogas) { y in row(y.name, "\(y.meaning) \(y.timing(in: chart).text)") }
                     }
                 }.padding()
             }

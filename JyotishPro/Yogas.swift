@@ -57,3 +57,32 @@ enum Yogas {
         return found
     }
 }
+
+extension ChartYoga {
+    /// A birth yoga is lifelong; it shows results mainly in the dasha of its planets.
+    func timing(in chart: ComputedChart, on date: Date = Date()) -> (active: Bool, text: String) {
+        // Sub-periods in which either the major or the sub-period lord forms this yoga
+        let windows = chart.mahadashas.filter { $0.endDate > date }.flatMap { maha in
+            VedicAstrologyEngine.subPeriods(for: maha, childLevelName: "Antardasha")
+                .filter { $0.endDate > date && (grahas.contains($0.lord) || grahas.contains(maha.lord)) }
+        }
+        guard let first = windows.first else { return (false, "No further dasha period for this yoga.") }
+        let active = first.startDate <= date
+        var end = first.endDate
+        for next in windows.dropFirst() {
+            if next.startDate.timeIntervalSince(end) > 86400 { break }
+            end = next.endDate // join back-to-back periods
+        }
+        let f = Date.FormatStyle.dateTime.month(.abbreviated).year()
+        var text = active ? "Active now, until \(end.formatted(f))"
+            : "Next active \(first.startDate.formatted(f)) to \(end.formatted(f))"
+
+        let jupiter = VedicAstrologyEngine.todayTransits(for: chart, on: date).first { $0.graha == .jupiter }
+        let triggered = chart.planets.contains { natal in
+            guard grahas.contains(natal.graha), let j = jupiter else { return false }
+            return [1, 5, 7, 9].contains((natal.rashi.rawValue - j.rashi.rawValue + 12) % 12 + 1)
+        }
+        if triggered { text += ". Transit Jupiter is touching it now" }
+        return (active, text + ".")
+    }
+}

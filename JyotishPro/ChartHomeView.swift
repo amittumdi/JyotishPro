@@ -11,6 +11,7 @@ struct ChartHomeView: View {
     @State private var dragStart: Int?
     @State private var selected: Graha = .saturn
     @State private var fromMoon = false
+    @AppStorage("showTransits") private var showTransits = true
     @AppStorage("wheelStyle") private var wheelStyle = true
     @State private var coming: [SignChange] = []
     @State private var jump: Int?
@@ -52,13 +53,15 @@ struct ChartHomeView: View {
                     Text("Wheel").tag(true)
                     Text("Diamond").tag(false)
                 }.pickerStyle(.segmented)
+                Toggle("Show transit planets", isOn: $showTransits).tint(marigold)
                 if wheelStyle {
-                    TransitWheel(chart: chart, base: base, transits: transits, selected: selected, aspected: aspected, offset: $offset)
-                    Text("Turn the wheel to move through time.").font(.caption).opacity(0.6)
+                    TransitWheel(chart: chart, base: base, transits: showTransits ? transits : [], selected: selected, aspected: showTransits ? aspected : [], offset: $offset)
+                    if showTransits { Text("Turn the wheel to move through time.").font(.caption).opacity(0.6) }
                 } else {
-                    Canvas { ctx, size in wheel(ctx, size.width, transits, moving, aspected) }
+                    Canvas { ctx, size in wheel(ctx, size.width, showTransits ? transits : [], showTransits ? moving : nil, aspected) }
                         .aspectRatio(1, contentMode: .fit)
                 }
+                if showTransits {
                 HStack {
                     Label("Birth", systemImage: "circle.fill").foregroundColor(ivory)
                     Label("Transit", systemImage: "circle.fill").foregroundColor(marigold)
@@ -78,12 +81,19 @@ struct ChartHomeView: View {
                         }
                     }
                 }
+                }
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Yogas in your birth chart").font(.headline).foregroundColor(marigold)
                     let yogas = Yogas.find(in: chart)
                     if yogas.isEmpty { Text("None of the combinations this app checks.").font(.subheadline) }
-                    ForEach(yogas) { y in Text("\(y.name): \(y.meaning)").font(.subheadline) }
+                    ForEach(yogas) { y in
+                        let when = y.timing(in: chart)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(y.name): \(y.meaning)")
+                            Text(when.text).font(.caption).foregroundColor(when.active ? .green : ivory.opacity(0.6))
+                        }.font(.subheadline)
+                    }
                 }
                 .nightCard()
 
@@ -93,7 +103,7 @@ struct ChartHomeView: View {
                         return gap <= 3 ? "Moving \(t.graha.rawValue) is on your birth \(n.graha.rawValue) (\(String(format: "%.1f", gap))°)" : nil
                     }
                 }
-                if !contacts.isEmpty {
+                if showTransits && !contacts.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Exact contacts on this date").font(.headline).foregroundColor(marigold)
                         ForEach(contacts, id: \.self) { Text($0).font(.subheadline) }
@@ -117,7 +127,7 @@ struct ChartHomeView: View {
                     }
                 }.nightCard()
 
-                if let p = moving {
+                if showTransits, let p = moving {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(selected.rawValue) is moving through your house \(house(p.rashi)), \(p.rashi.name)\(p.isRetrograde ? " (retrograde)" : "")").font(.headline)
                         ForEach(aspected, id: \.self) { h in

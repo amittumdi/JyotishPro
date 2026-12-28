@@ -64,6 +64,7 @@ struct WorksheetView: View {
                 Text(y.name).font(.headline).foregroundColor(marigold)
                 Text(y.grahas.map(\.rawValue).joined(separator: ", ")).font(.caption)
                 Text(y.meaning).font(.subheadline)
+                Text(y.timing(in: chart).text).font(.caption)
             }.nightCard()
         }
     }
