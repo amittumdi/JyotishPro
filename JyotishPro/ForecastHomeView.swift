@@ -76,6 +76,8 @@ struct ForecastHomeView: View {
                 }
                 if !lalKitab.isEmpty { card("Lal Kitab practices", marigold, lalKitab + ["Traditional practices for reflection. They do not change the colours."]) }
 
+                if range != .year { RuleComparison(chart: chart, date: date) }
+
                 Text("The year at a glance").font(.headline)
                 LazyVGrid(columns: Array(repeating: GridItem(), count: 6), spacing: 12) {
                     ForEach(months, id: \.date) { m in
